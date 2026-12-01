@@ -6,120 +6,97 @@ const code = (initial: string) => ({
   resetToInitial: true,
 });
 
-/** 01 文件与持久化：内存生命周期、内存与磁盘对比、路径、文本与二进制、字符编码。 */
+/** 先问数据去哪了，再看文件里到底是什么。 */
 export const scenes: DraftScene[] = [
   {
-    id: "file-why-lost",
-    title: "内存数据的生命周期",
+    id: "file-why-gone",
+    title: "程序结束了，数据去哪了",
     type: "run",
     layout: "split",
     editorSide: "left",
     content: {
-      headline: "变量与容器只存在于程序运行期间",
-      body: "校园饮品店用列表 orders 记录刚接到的订单。程序运行一旦结束，内存立即释放；下次重新启动程序时，之前追加的订单全部消失。",
+      headline: "messages 只在这一次运行里",
       bulletPoints: [
-        "变量、列表、字典等对象都存放在内存中",
-        "内存数据的生命周期与当前运行进程一致",
-        "需要在关闭程序或关机后保留数据，必须写入外部文件",
+        "关掉再运行，列表是空的",
+        "微信关掉再开，聊天还在",
+        "游戏退出再进，进度还在",
       ],
+      body: "变量给这次运行用。要跨过程序结束，得把数据放到文件里。",
     },
-    code: code(`orders = ["杨枝甘露", "生椰拿铁"]
-orders.append("茉莉奶绿")
-print("当前出杯列表:", orders)
-print("累计杯数:", len(orders))`),
-    expectedOutput: `当前出杯列表: ['杨枝甘露', '生椰拿铁', '茉莉奶绿']
-累计杯数: 3`,
-  },
-  {
-    id: "file-why-compare",
-    title: "内存与外部文件",
-    type: "explain",
-    layout: "fullscreen",
-    content: {
-      headline: "从临时内存到持久化存储",
-      gridTable: {
-        headers: ["存储位置", "载体形式", "读写速度", "生命周期", "数据共享"],
-        rows: [
-          ["程序内存", "变量、list、dict", "极快，直接参与计算", "进程结束即清空", "仅当前运行的程序可用"],
-          ["外部存储（磁盘）", ".txt / .csv / .json", "较慢，需按步骤读写", "断电或关程序后持久保留", "可交给其他软件或程序读取"],
-        ],
-      },
-      bulletPoints: [
-        "标准处理闭环：从文件读入内存容器 → 在容器中增删与统计 → 将结果写回文件保存",
-      ],
-    },
-  },
-  {
-    id: "file-why-path",
-    title: "文件路径",
-    type: "explain",
-    layout: "fullscreen",
-    content: {
-      headline: "绝对路径与相对路径",
-      body: "打开文件前，程序必须通过路径（Path）定位文件在磁盘上的位置。",
-      compareTable: {
-        leftHeader: "路径写法",
-        rightHeader: "含义与工程建议",
-        rows: [
-          { left: '"receipt.txt"', right: "相对路径：当前工作目录下的 receipt.txt（同目录最常用）" },
-          { left: '"data/menu.csv"', right: "相对路径：当前工作目录下 data 子目录中的 menu.csv" },
-          { left: '"/Users/shop/data/menu.csv"', right: "绝对路径：从磁盘根目录写起，换一台电脑运行往往失效" },
-        ],
-      },
-      bulletPoints: [
-        "路径分隔符统一推荐写正斜杠 /，在 Windows、macOS、Linux 下均通用",
-        "相对路径基准是「程序运行时的当前工作目录」，项目开发优先使用相对路径",
-      ],
-    },
-  },
-  {
-    id: "file-why-text-binary",
-    title: "文本文件与二进制文件",
-    type: "explain",
-    layout: "fullscreen",
-    content: {
-      headline: "按数据存储方式分为文本文件与二进制文件",
-      compareTable: {
-        leftHeader: "文件类别",
-        rightHeader: "特征与门店常见实例",
-        rows: [
-          {
-            left: "文本文件",
-            right: "字节按字符编码映射为可读文字，用记事本打开能直接看懂。如结账小票 receipt.txt、菜单表 menu.csv、订单包 order.json",
-          },
-          {
-            left: "二进制文件",
-            right: "按专用格式存放原始字节，用记事本打开显示乱码。如饮品海报 poster.png、电子表格 sales.xlsx、叫号提示音 alert.wav",
-          },
-        ],
-      },
-      bulletPoints: [
-        "本讲学习的 .txt、.csv、.json 本质上都是纯文本文件",
-        "二进制文件需要用二进制模式（\"rb\" / \"wb\"）或专门的解析库读写，不能按纯文本直接解码",
-      ],
-    },
-  },
-  {
-    id: "file-why-encoding",
-    title: "字符编码与 UTF-8",
-    type: "run",
-    layout: "split",
-    editorSide: "left",
-    content: {
-      headline: "读写中文文本统一显式指定 encoding=\"utf-8\"",
-      body: "计算机磁盘底层只存储字节（0 和 1），字符编码规定了文字与字节之间的映射规则。写入和读取若使用不同的编码规则，就会产生乱码或解码报错。",
-      bulletPoints: [
-        "UTF-8 是互联网与跨平台通用的标准编码，一个常用汉字占 3 个字节",
-        "中文 Windows 默认编码常为 GBK（一个汉字占 2 个字节），省略 encoding 跨电脑极易报错",
-        "工程规范：每次调用 open() 读写文本文件时，统一写明 encoding=\"utf-8\"",
-      ],
-    },
-    code: code(`drink = "生椰拿铁"
-utf8_bytes = drink.encode("utf-8")
-gbk_bytes = drink.encode("gbk")
+    code: code(`messages = []
+# 课堂上先用 input 收几条，输入 exit 结束，再整段重新运行
+while False:
+    msg = input("记录内容：")
+    if msg == "exit":
+        break
+    messages.append(msg)
 
-print("UTF-8 字节数:", len(utf8_bytes), utf8_bytes)
-print("GBK   字节数:", len(gbk_bytes), gbk_bytes)
-print("按 UTF-8 解码还原:", utf8_bytes.decode("utf-8"))`),
+messages = ["列表和元组有什么区别？", "能举个例子吗？"]
+print(messages)`),
+    expectedOutput: "['列表和元组有什么区别？', '能举个例子吗？']",
+  },
+  {
+    id: "file-why-model",
+    title: "数据从哪来，到哪去",
+    type: "explain",
+    layout: "fullscreen",
+    content: {
+      headline: "前面学的是中间：怎么处理数据。文件补上两端",
+      bulletPoints: [
+        "input()：从键盘进来",
+        "print()：送到屏幕",
+        "read()：从文件进来",
+        "write()：写回文件",
+      ],
+      body: "文件也是输入输出。处理仍用前面的类型、分支、循环、容器和函数。",
+    },
+  },
+  {
+    id: "file-why-bytes",
+    title: "文件里存的是字节",
+    type: "run",
+    layout: "split",
+    editorSide: "left",
+    content: {
+      headline: "Hi中：2 个英文字符 + 1 个汉字 = 5 个字节",
+      body: "文件名用来标识，路径用来找到它。内容是一串字节。格式约定怎么解释这些字节，编码约定字符和字节怎么换。",
+    },
+    code: code(`text = "Hi中"
+raw = text.encode("utf-8")
+print(len(text))
+print(len(raw))
+print(raw.hex(" "))`),
+    expectedOutput: `2
+5
+48 69 e4 b8 ad`,
+  },
+  {
+    id: "file-why-ext",
+    title: "改扩展名不会改内容",
+    type: "predict",
+    layout: "split",
+    editorSide: "left",
+    content: {
+      body: "把 hello.txt 改名为 hello.jpg，字节变了吗？",
+    },
+    code: code(`name = "hello.txt"
+raw = "Hi中".encode("utf-8")
+name = "hello.jpg"
+print(name)
+print(raw.hex(" "))`),
+    prediction: {
+      question: "改名之后，文件内容变成图片了吗？",
+      options: [
+        { id: "same", label: "没有。扩展名变了，字节还是 48 69 e4 b8 ad", isCorrect: true },
+        { id: "img", label: "变成了。扩展名决定文件里存什么" },
+        { id: "err", label: "会报错。txt 不能改成 jpg" },
+      ],
+    },
+    reveal: {
+      title: "扩展名只是一种标识",
+      body: "打开程序会按扩展名猜格式。猜错了，内容本身并没有变。",
+    },
+    expectedOutput: `hello.jpg
+48 69 e4 b8 ad`,
   },
 ];

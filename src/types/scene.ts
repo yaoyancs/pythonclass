@@ -921,6 +921,12 @@ export interface SceneContent {
   /** 第 4&5 讲末：顺序、分支、循环系统归纳 */
   loopWrap?: LoopWrapContent;
   vendPath?: VendPathContent;
+  /** 第 9 讲导入：虚拟宠物，从变量到类。 */
+  petIntro?: 'one' | 'many' | 'dict' | 'grow' | 'bundle' | 'instance';
+  /** 第 9 讲：类与对象，导入之后的分步演示。 */
+  oopFlow?: 'builtin' | 'define' | 'attr' | 'init' | 'method' | 'self' | 'wrap';
+  /** 第 9 讲：类与对象课堂练习。阅读、纠错、独立编程。 */
+  oopDrill?: 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6' | 'ex7' | 'ex8' | 'ex9';
 }
 
 export interface VendGuideOption {

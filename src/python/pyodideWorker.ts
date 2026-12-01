@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { loadPyodide, version as pyodideVersion, type PyodideInterface } from 'pyodide';
+import { loadPyodide, type PyodideInterface } from 'pyodide';
 import type { TraceStep, WorkerRequest, WorkerResponse } from '../types/python';
 
 let pyodide: PyodideInterface | null = null;
@@ -32,9 +32,10 @@ function post(msg: WorkerResponse) {
 async function initPyodide() {
   post({ type: 'STATUS', status: 'loading', message: 'Python Engine Loading...' });
   try {
-    // CDN 版本必须与 npm 包版本一致，否则 loadPyodide 会因版本校验失败而拒绝加载
+    // 与站点同源（构建时复制 node_modules/pyodide → dist/pyodide）。
+    // 国内访问 jsDelivr 经常被重置，Worker 起不来就会显示 Python Engine Unavailable。
     pyodide = await loadPyodide({
-      indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
+      indexURL: `${self.location.origin}/pyodide/`,
     });
 
     // 必须挂在 worker 全局对象上，Python 侧的 `from js import requestInput` 才能找到它

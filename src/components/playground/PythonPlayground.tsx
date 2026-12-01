@@ -1,5 +1,5 @@
 import { trackRun, trackRunResult } from '../../analytics/client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useSceneEngine } from '../../engine/SceneEngine';
 import { canRun } from '../../engine/sceneTransitions';
 import { usePythonEngine } from '../../python/usePythonEngine';
@@ -10,7 +10,10 @@ import { EngineStatus } from './EngineStatus';
 import { InputPrompt } from './InputPrompt';
 import { useExecTrace } from '../stage/BranchContestStage';
 import { useStepCursor } from '../stage/StepRunStage';
-import { useStageAdvance } from '../../hooks/useStageAdvance';
+import { getBeatPhase, subscribeBeatPhase, useStageAdvance } from '../../hooks/useStageAdvance';
+import { oopStep } from '../../data/parts/shop-class/oopFlow';
+import { DRILL_KIND, getOopDrillOn, readFocus, subscribeOopDrill } from '../../data/parts/shop-class/oopDrill';
+import { getPetPick, petStep, subscribePetPick } from '../../data/parts/shop-class/petIntro';
 import { PredictPanel } from '../stage/PredictPanel';
 import { RevealPanel } from '../stage/RevealPanel';
 
@@ -31,13 +34,23 @@ export function PythonPlayground({ embedded = false }: { embedded?: boolean }) {
     Math.max(0, evolutionSteps.length - 1),
     evolutionSteps.length > 1,
   );
-  const evolutionCode = evolutionSteps[evolution.phase];
-  const evolutionLine = evolutionSpec?.focus?.[evolution.phase];
+  const petKind = scene.content.petIntro;
+  const oopKind = scene.content.oopFlow;
+  const beat = useSyncExternalStore(subscribeBeatPhase, getBeatPhase, getBeatPhase);
+  const pet = petKind ? petStep(petKind, beat) : undefined;
+  const oop = oopKind ? oopStep(oopKind, beat) : undefined;
+  const drillId = scene.content.oopDrill;
+  const drillOn = useSyncExternalStore(subscribeOopDrill, getOopDrillOn, getOopDrillOn);
+  const drillFocus = drillId && drillOn ? readFocus(drillId, beat) : undefined;
+  const hideDrillRun = Boolean(drillId && DRILL_KIND[drillId] === 'read');
+  const petPick = useSyncExternalStore(subscribePetPick, getPetPick, getPetPick);
+  const evolutionCode = oop?.code ?? pet?.code ?? evolutionSteps[evolution.phase];
+  const evolutionLine = petPick ? undefined : oop?.focus ?? pet?.focus ?? evolutionSpec?.focus?.[evolution.phase];
   const evolutionCaption = evolutionSpec?.captions?.[evolution.phase];
   const runEnabled = canRun(scene, state, isReady);
   const mode = scene.content.branchContest?.mode ?? scene.content.conditionPath?.mode;
   const tracing = mode === 'trace' || mode === 'lab' || mode === 'extend' || mode === 'walk';
-  const hideRun = Boolean(scene.content.playCountsApp || scene.content.playlistFormApp) || (scene.content.branchContest
+  const hideRun = hideDrillRun || Boolean(scene.content.playCountsApp || scene.content.playlistFormApp) || (scene.content.branchContest
     ? mode === 'trace' || mode === 'lab'
     : scene.content.conditionPath?.mode === 'lab' || scene.content.conditionPath?.mode === 'walk');
 
@@ -119,7 +132,7 @@ export function PythonPlayground({ embedded = false }: { embedded?: boolean }) {
     dispatch({ type: 'UPDATE_CODE', code: evolutionCode, clearOutput: true });
     // 只在切换演示步骤时替换代码，避免覆盖手动编辑。
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, evolution.phase, scene.id]);
+  }, [dispatch, evolution.phase, evolutionCode, scene.id]);
 
   if (!scene.code && scene.layout === 'fullscreen') {
     return null;
@@ -169,7 +182,8 @@ export function PythonPlayground({ embedded = false }: { embedded?: boolean }) {
         </div>
 
         <CodeEditor
-          activeLine={tracing ? trace.line : evolutionLine ?? stepLine ?? scene.content.codeFocusLine}
+          activeLine={tracing ? trace.line : drillFocus?.line ?? evolutionLine ?? stepLine ?? scene.content.codeFocusLine}
+          activeLines={petPick ?? drillFocus?.lines ?? oop?.focusLines ?? pet?.focusLines}
           lineNote={tracing ? trace.note : undefined}
           fontSize={24}
           heightPx={scene.pairedCode ? 520 : inputPrompt ? 280 : undefined}

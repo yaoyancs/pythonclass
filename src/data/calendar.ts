@@ -94,6 +94,8 @@ export interface CalendarWeek {
   week: number;
   holiday?: string;
   lecture?: Pick<LectureSpec, "id" | "number" | "title" | "label">;
+  /** 同一天讲授的讲次。讲次号相同的多条都列在这里。 */
+  lectures?: Pick<LectureSpec, "id" | "number" | "title" | "label">[];
   labMark?: string;
   classes: ClassWeekSlots[];
 }
@@ -160,7 +162,17 @@ export function buildCalendarWeeks(
 
     weeks.push({
       week,
-      lecture: slot
+      lectures: slot
+        ? lectures
+            .filter((item) => item.number === slot.number)
+            .map((item) => ({
+              id: item.id,
+              number: item.number,
+              title: item.title,
+              label: item.label,
+            }))
+        : undefined,
+    lecture: slot
         ? { id: slot.id, number: slot.number, title: slot.title, label: slot.label }
         : undefined,
       labMark: hasLab ? LAB_MARKS[week] : undefined,

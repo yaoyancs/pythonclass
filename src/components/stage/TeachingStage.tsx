@@ -50,6 +50,10 @@ import { IdentifiersStage } from './IdentifiersStage';
 import { VarModelStage } from './VarModelStage';
 import { IpoStage } from './IpoStage';
 import { WhyNeedVarStage } from './WhyNeedVarStage';
+import { OopStage } from './OopStage';
+import { OopDrillStage } from './OopDrillStage';
+import { OopLabStage } from './OopLabStage';
+import { PetIntroStage } from './PetIntroStage';
 import { VarDefinitionStage } from './VarDefinitionStage';
 import { AssignIntroStage } from './AssignIntroStage';
 import { BindingModelStage } from './BindingModelStage';
@@ -191,6 +195,31 @@ export function TeachingStage() {
     return (
       <section className="h-full overflow-hidden">
         <StarFlowStage kind={content.starFlow.kind} />
+      </section>
+    );
+  }
+
+  if (content.petIntro) {
+    return (
+      <section className="h-full overflow-hidden">
+        <PetIntroStage kind={content.petIntro} sceneId={scene.id} />
+      </section>
+    );
+  }
+
+  if (content.oopFlow) {
+    return (
+      <section className="h-full overflow-hidden">
+        <OopStage kind={content.oopFlow} sceneId={scene.id} />
+      </section>
+    );
+  }
+
+  if (content.oopDrill) {
+    const lab = content.oopDrill === 'ex6' || content.oopDrill === 'ex7' || content.oopDrill === 'ex8' || content.oopDrill === 'ex9';
+    return (
+      <section className="h-full overflow-hidden">
+        {lab ? <OopLabStage id={content.oopDrill} /> : <OopDrillStage id={content.oopDrill} sceneId={scene.id} />}
       </section>
     );
   }

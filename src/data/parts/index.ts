@@ -79,11 +79,14 @@ import { scenes as fnHigher } from "./fn-higher/scenes";
 import { scenes as fnLambda } from "./fn-lambda/scenes";
 import { scenes as fnRecur } from "./fn-recur/scenes";
 import { scenes as fnWrap } from "./fn-wrap/scenes";
+import { scenes as shopClass } from "./shop-class/scenes";
 import { scenes as modImport } from "./mod-import/scenes";
+import { scenes as classClose } from "./class-close/scenes";
 import { scenes as fileWhy } from "./file-why/scenes";
 import { scenes as fileOpen } from "./file-open/scenes";
 import { scenes as fileCsv } from "./file-csv/scenes";
 import { scenes as fileJson } from "./file-json/scenes";
+import { scenes as fileOs } from "./file-os/scenes";
 import { scenes as fileClose } from "./file-close/scenes";
 import { scenes as llmWhy } from "./llm-why/scenes";
 import { scenes as llmRequest } from "./llm-request/scenes";
@@ -174,11 +177,14 @@ export const PARTS: Record<string, ContentPart> = {
   "fn-lambda": { id: "fn-lambda", scenes: fnLambda },
   "fn-recur": { id: "fn-recur", scenes: fnRecur },
   "fn-wrap": { id: "fn-wrap", scenes: fnWrap },
+  "shop-class": { id: "shop-class", scenes: shopClass },
   "mod-import": { id: "mod-import", scenes: modImport },
+  "class-close": { id: "class-close", scenes: classClose },
   "file-why": { id: "file-why", scenes: fileWhy },
   "file-open": { id: "file-open", scenes: fileOpen },
   "file-csv": { id: "file-csv", scenes: fileCsv },
   "file-json": { id: "file-json", scenes: fileJson },
+  "file-os": { id: "file-os", scenes: fileOs },
   "file-close": { id: "file-close", scenes: fileClose },
   "llm-why": { id: "llm-why", scenes: llmWhy },
   "llm-request": { id: "llm-request", scenes: llmRequest },

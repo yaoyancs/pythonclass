@@ -111,14 +111,17 @@ export function CourseOutlinePage() {
                 <p className="title-stage text-2xl text-text-primary">第 {week.week} 周</p>
                 {week.holiday ? (
                   <p className="text-lg text-highlight">{week.holiday}</p>
-                ) : week.lecture ? (
-                  <Link
-                    to={lecturePath(week.lecture.id)}
-                    className="text-lg text-accent hover:underline underline-offset-4"
-                  >
-                    第 {week.lecture.label ?? week.lecture.number} 讲　{week.lecture.title}
-                  </Link>
-                ) : null}
+                ) : (
+                  (week.lectures ?? (week.lecture ? [week.lecture] : [])).map((lecture) => (
+                    <Link
+                      key={lecture.id}
+                      to={lecturePath(lecture.id)}
+                      className="text-lg text-accent hover:underline underline-offset-4"
+                    >
+                      第 {lecture.label ?? lecture.number} 讲　{lecture.title}
+                    </Link>
+                  ))
+                )}
               </div>
               {week.holiday ? (
                 <p className="mt-3 text-text-secondary">本周理论、实验均停课，后续讲次顺延。</p>

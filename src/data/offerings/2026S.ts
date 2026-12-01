@@ -1,10 +1,10 @@
 import type { Offering } from "../../types/scene";
 
-/** 2026 秋：约 10 讲 × 3 课时。跨学期改课时/目录时复制本文件再改组装即可。 */
+/** 2026 秋。最后一次理论课同一天讲文件和大模型。跨学期改课时/目录时复制本文件再改组装即可。 */
 export const offering2026S: Offering = {
   id: "2026S",
   term: "2026 秋",
-  currentLectureNumber: 8,
+  currentLectureNumber: 9,
   lectures: [
     {
       id: "lesson01",
@@ -229,50 +229,68 @@ export const offering2026S: Offering = {
     {
       id: "lesson09",
       number: 9,
-      title: "模块和文件处理",
-      blurb: "用模块组织函数，再用 TXT、CSV 与 JSON 把数据写入文件",
+      title: "类",
+      blurb: "用类把数据和操作放在同一个对象上",
       hours: 3,
       ready: true,
       homework: {
         title: "",
         items: [
-          "作业1（自定义模块）：在本机同目录下创建 redpacket.py 与 main.py。在 redpacket.py 中实现二倍均值拆包函数 split_lucky(total, count=4) 和极值统计函数 find_extremes(records)（返回手气最佳与运气最差的姓名及金额），并在 if __name__ == \"__main__\": 下编写自测代码；在 main.py 中 import redpacket，设置 random.seed(2026) 后为 [\"小明\", \"小红\", \"小刚\", \"小美\"] 派发 20 元红包，输出每人金额与手气最佳。自验：手气最佳为小红（6.4 元）。",
-          "作业2（文件）：校园饮品店打烊后导出了今日流水，其中夹杂了测试废单（杯数小于或等于 0）。请编写程序清洗流水并生成打烊盘点档案。",
-          "先创建 daily_sales.csv，表头为「单号,饮品,单价,杯数」，依次写入五条记录：S01,生椰拿铁,16,2；S02,杨枝甘露,18,1；S03,测试废单,99,0；S04,茉莉奶绿,14,3；S05,生椰拿铁,16,1。",
-          "读取 daily_sales.csv，忽略杯数 <= 0 的无效记录，统计有效订单笔数、有效总营业额，以及每款饮品的累计售出杯数。",
-          "将结果整理为字典 {\"有效单数\": ..., \"总营业额\": ..., \"各饮品杯数\": {...}}，用 json.dump(..., ensure_ascii=False, indent=2) 保存到 summary.json；再重新用 json.load 读回 summary.json，分三行依次打印有效单数、总营业额和「生椰拿铁」的累计杯数。自验：4；108；3。",
+          "定义类 Pet，__init__ 接收 name 和 hunger。方法 eat 把 hunger 减少 20，最低为 0。创建 Pet(\"橘子\", 80)，调用一次 eat，打印 name 和 hunger。自验：橘子 60。",
         ],
       },
       parts: [
-        { id: "01", title: "模块与自定义模块", ref: "mod-import" },
-        { id: "02", title: "文件与持久化", ref: "file-why" },
-        { id: "03", title: "文本文件读写", ref: "file-open" },
-        { id: "04", title: "CSV 表格数据", ref: "file-csv" },
-        { id: "05", title: "JSON 结构化数据", ref: "file-json" },
-        { id: "06", title: "格式选型与综合实战", ref: "file-close" },
+        { id: "01", title: "类", ref: "shop-class" },
       ],
     },
     {
       id: "lesson10",
       number: 10,
+      title: "模块与文件",
+      blurb: "先把类放进自己的模块，再让数据跨过程序结束。与大模型同一天讲授",
+      hours: 3,
+      ready: true,
+      homework: {
+        title: "",
+        items: [
+          "在 shop.py 中定义类 Order，__init__ 接收 name、price、cups，方法 line_total 返回单价乘杯数。在 if __name__ == \"__main__\": 下创建 Order(\"生椰拿铁\", 16, 2) 并打印 line_total。main.py 中 import shop，用 shop.Order 再算一次。运行 shop.py 会执行自测；运行 main.py 只打印 32，不执行自测。",
+          "定义 save_history(history) 与 load_history()。save 用 json.dump(..., ensure_ascii=False, indent=4) 写入 history.json。load 读回列表；文件不存在时捕获 FileNotFoundError 并返回 []。先在没有文件时打印 load_history()，再保存 [{\"role\": \"user\", \"text\": \"列表和元组有什么区别？\"}, {\"role\": \"ai\", \"text\": \"列表可变，元组不可变。\"}]，读回后分两行打印第一条的 role、第二条的 text。自验：[]；user；列表可变，元组不可变。",
+          "在 history.json 那一题的文件上新增一条用户消息「能举个例子吗？」。必须先 load_history，append 后再 save_history，不能把字典直接追加到文件末尾。打印 len(load_history())。自验：3。",
+        ],
+      },
+      parts: [
+        { id: "01", title: "模块与自定义模块", ref: "mod-import" },
+        { id: "02", title: "模块验收", ref: "class-close" },
+        { id: "03", title: "数据为什么要进文件", ref: "file-why" },
+        { id: "04", title: "打开、读取与写入", ref: "file-open" },
+        { id: "05", title: "关闭、编码与表格", ref: "file-csv" },
+        { id: "06", title: "保存对话结构", ref: "file-json" },
+        { id: "07", title: "路径与多个会话", ref: "file-os" },
+        { id: "08", title: "课上验收", ref: "file-close" },
+      ],
+    },
+    {
+      id: "lesson11",
+      number: 10,
+      label: "11",
       title: "Python与大模型",
-      blurb: "用测试检验生成代码，并将非结构化文本转换为可验证的数据",
+      blurb: "模型起草代码，Python 按规格决定结果能不能保存。与模块和文件同一天讲授",
       hours: 3,
       ready: true,
       homework: {
         title: "本讲作业",
         items: [
-          "及格条件为 score >= 60。对 scores = [59, 60, 61] 统计及格个数并输出。自验：2。再以 [60] 运行，结果应为 1。",
-          "通知为「周五晚上七点，在大学生活动中心举办Python交流会」。若 date 为 \"2026-11-07\" 且该字符串不是通知的子串，输出「不合格」。将 date 改为 None 后，输出「合格」。",
+          "及格条件为 score >= 60。先写下期望，再运行。scores = [59, 60, 61] 输出 2；换成 [60] 输出 1；换成 [] 输出 0。",
+          "通知为「周五晚上七点，在大学生活动中心举办Python交流会」。date 为 \"2026-11-07\" 时输出「不合格」，且不写入 activity.json。date 改为 None、地点为「大学生活动中心」时输出「已保存」，并生成 activity.json。",
         ],
       },
       parts: [
-        { id: "01", title: "代码审查", ref: "llm-why" },
-        { id: "02", title: "最小反例", ref: "llm-request" },
-        { id: "03", title: "任务划分", ref: "llm-parse" },
-        { id: "04", title: "三类错误", ref: "llm-check" },
-        { id: "05", title: "模拟实现", ref: "llm-pipeline" },
-        { id: "06", title: "练习与小结", ref: "llm-close" },
+        { id: "01", title: "规格", ref: "llm-why" },
+        { id: "02", title: "模型起草", ref: "llm-request" },
+        { id: "03", title: "没有依据", ref: "llm-parse" },
+        { id: "04", title: "不通过不保存", ref: "llm-check" },
+        { id: "05", title: "分工", ref: "llm-pipeline" },
+        { id: "06", title: "交换验收", ref: "llm-close" },
       ],
     },
   ],

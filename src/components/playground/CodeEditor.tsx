@@ -13,6 +13,8 @@ interface CodeEditorProps {
   readOnly?: boolean;
   /** 1-based */
   activeLine?: number;
+  /** 同时高亮的多行，1-based */
+  activeLines?: number[];
   lineNote?: string;
   fontSize?: number;
   /** 实验页当前行用荧光高亮。 */
@@ -63,6 +65,7 @@ export function CodeEditor({
   heightPx,
   readOnly = false,
   activeLine,
+  activeLines,
   lineNote,
   fontSize = 24,
   fluo = false,
@@ -104,21 +107,23 @@ export function CodeEditor({
     const monaco = monacoRef.current;
     if (!ed || !monaco) return;
     decorationsRef.current?.clear();
-    if (!activeLine) return;
-    decorationsRef.current = ed.createDecorationsCollection([
-      {
-        range: new monaco.Range(activeLine, 1, activeLine, 1),
+    const lines = activeLines?.length ? activeLines : activeLine ? [activeLine] : [];
+    if (!lines.length) return;
+    decorationsRef.current = ed.createDecorationsCollection(
+      lines.map((line, index) => ({
+        range: new monaco.Range(line, 1, line, 1),
         options: {
           isWholeLine: true,
           className: fluo ? 'exec-current-line-fluo' : 'exec-current-line',
-          after: lineNote
-            ? { content: `    ${lineNote}`, inlineClassName: fluo ? 'exec-line-note-fluo' : 'exec-line-note' }
-            : undefined,
+          after:
+            lineNote && index === 0
+              ? { content: `    ${lineNote}`, inlineClassName: fluo ? 'exec-line-note-fluo' : 'exec-line-note' }
+              : undefined,
         },
-      },
-    ]);
-    ed.revealLineInCenter(activeLine);
-  }, [activeLine, lineNote, fluo]);
+      })),
+    );
+    ed.revealLineInCenter(lines[0]);
+  }, [activeLine, activeLines, lineNote, fluo]);
 
   return (
     <div
