@@ -9,7 +9,6 @@ import { buildLesson } from '../../src/data/offerings/buildLesson';
 const spec = offering2026S.lectures.find((l) => l.id === 'lesson08')!;
 const lesson08 = buildLesson(spec);
 const lesson09 = buildLesson(offering2026S.lectures.find((l) => l.id === 'lesson09')!);
-const lesson10 = buildLesson(offering2026S.lectures.find((l) => l.id === 'lesson10')!);
 
 describe('lesson08 redpacket flow', () => {
   it('assembles 11 function parts and keeps the call intro free of def and tkinter', () => {
@@ -17,8 +16,24 @@ describe('lesson08 redpacket flow', () => {
       '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11',
     ]);
     expect(lesson08.parts.map((p) => p.title)).not.toContain('模块与自定义模块');
-    expect(lesson09.parts.map((p) => p.title)).toEqual(['类']);
-    expect(lesson10.parts.map((p) => p.title)).toContain('模块与自定义模块');
+    expect(lesson09.parts.map((p) => p.title).slice(0, 6)).toEqual([
+      '为什么需要类',
+      '重新认识对象',
+      '定义类与属性',
+      '创建时初始化',
+      '实例方法',
+      '编程练习',
+    ]);
+    expect(lesson09.parts.map((p) => p.title)).toContain('模块与自定义模块');
+    expect(offering2026S.lectures.some((l) => l.id === 'lesson10')).toBe(false);
+    expect(lesson09.scenes.filter((s) => s.partId).map((s) => `${s.partId} ${s.id}`).slice(0, 23)).toEqual([
+      '01 pet-one', '01 pet-many', '01 pet-dict', '01 pet-grow', '01 pet-bundle', '01 pet-instance',
+      '02 oop-builtin',
+      '03 oop-define', '03 oop-attr', '03 oop-ex1',
+      '04 oop-init', '04 oop-ex2', '04 oop-ex4',
+      '05 oop-method', '05 oop-self', '05 oop-ex3', '05 oop-ex5',
+      '06 oop-wrap', '06 oop-ex6', '06 oop-ex7', '06 oop-ex8', '06 oop-ex9', '06 oop-homework',
+    ]);
     const firstCall = lesson08.scenes.find((s) => s.id === 'fn-why-name')!;
     expect(firstCall.code?.initial).not.toContain('def');
 
@@ -53,7 +68,7 @@ describe('lesson08 redpacket flow', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lesson09-mod-'));
     try {
       for (const id of ['mod-own', 'mod-main']) {
-        const scene = lesson10.scenes.find((s) => s.id === id)!;
+        const scene = lesson09.scenes.find((s) => s.id === id)!;
         expect(scene.pairedCode).toBeDefined();
         fs.writeFileSync(path.join(tmpDir, 'shop.py'), scene.code!.initial, 'utf8');
         fs.writeFileSync(path.join(tmpDir, 'main.py'), scene.pairedCode!.initial, 'utf8');

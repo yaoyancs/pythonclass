@@ -16,6 +16,7 @@ export const scenes: DraftScene[] = [
         "with 在块里出错时仍会关闭文件",
         "history.json：load 不到文件时得到 []；新增一条要先读、再改、再整份写回",
         "chats/001.json 能用 isfile 判断在不在，basename 取出文件名",
+        "当日订单：Order 在 orders.py，main.py 只 import；对象先变成字典再写入 orders.json",
       ],
     },
   },

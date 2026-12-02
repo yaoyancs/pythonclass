@@ -51,6 +51,7 @@ import { VarModelStage } from './VarModelStage';
 import { IpoStage } from './IpoStage';
 import { WhyNeedVarStage } from './WhyNeedVarStage';
 import { OopStage } from './OopStage';
+import { OopNextStage } from './OopNextStage';
 import { OopDrillStage } from './OopDrillStage';
 import { OopLabStage } from './OopLabStage';
 import { PetIntroStage } from './PetIntroStage';
@@ -211,6 +212,14 @@ export function TeachingStage() {
     return (
       <section className="h-full overflow-hidden">
         <OopStage kind={content.oopFlow} sceneId={scene.id} />
+      </section>
+    );
+  }
+
+  if (content.oopNext) {
+    return (
+      <section className="h-full overflow-hidden">
+        <OopNextStage id={content.oopNext} sceneId={scene.id} />
       </section>
     );
   }

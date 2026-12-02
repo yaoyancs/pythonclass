@@ -79,9 +79,30 @@ import { scenes as fnHigher } from "./fn-higher/scenes";
 import { scenes as fnLambda } from "./fn-lambda/scenes";
 import { scenes as fnRecur } from "./fn-recur/scenes";
 import { scenes as fnWrap } from "./fn-wrap/scenes";
-import { scenes as shopClass } from "./shop-class/scenes";
+import {
+  classBuiltin,
+  classDefine,
+  classInit,
+  classMethod,
+  classPractice,
+  classWhy,
+  scenes as shopClass,
+} from "./shop-class/scenes";
 import { scenes as modImport } from "./mod-import/scenes";
+import { scenes as oopProject } from "./oop-project/scenes";
+import {
+  nextAttr,
+  nextCm,
+  nextComp,
+  nextEnc,
+  nextInh,
+  nextLab,
+  nextPoly,
+  nextRef,
+  nextSp,
+} from "./oop-next/scenes";
 import { scenes as classClose } from "./class-close/scenes";
+import { scenes as modCase } from "./mod-case/scenes";
 import { scenes as fileWhy } from "./file-why/scenes";
 import { scenes as fileOpen } from "./file-open/scenes";
 import { scenes as fileCsv } from "./file-csv/scenes";
@@ -178,7 +199,24 @@ export const PARTS: Record<string, ContentPart> = {
   "fn-recur": { id: "fn-recur", scenes: fnRecur },
   "fn-wrap": { id: "fn-wrap", scenes: fnWrap },
   "shop-class": { id: "shop-class", scenes: shopClass },
+  "class-why": { id: "class-why", scenes: classWhy },
+  "class-builtin": { id: "class-builtin", scenes: classBuiltin },
+  "class-define": { id: "class-define", scenes: classDefine },
+  "class-init": { id: "class-init", scenes: classInit },
+  "class-method": { id: "class-method", scenes: classMethod },
+  "class-practice": { id: "class-practice", scenes: classPractice },
+  "oop-attr": { id: "oop-attr", scenes: nextAttr },
+  "oop-ref": { id: "oop-ref", scenes: nextRef },
+  "oop-enc": { id: "oop-enc", scenes: nextEnc },
+  "oop-cm": { id: "oop-cm", scenes: nextCm },
+  "oop-comp": { id: "oop-comp", scenes: nextComp },
+  "oop-inh": { id: "oop-inh", scenes: nextInh },
+  "oop-poly": { id: "oop-poly", scenes: nextPoly },
+  "oop-sp": { id: "oop-sp", scenes: nextSp },
+  "oop-lab": { id: "oop-lab", scenes: nextLab },
   "mod-import": { id: "mod-import", scenes: modImport },
+  "oop-project": { id: "oop-project", scenes: oopProject },
+  "mod-case": { id: "mod-case", scenes: modCase },
   "class-close": { id: "class-close", scenes: classClose },
   "file-why": { id: "file-why", scenes: fileWhy },
   "file-open": { id: "file-open", scenes: fileOpen },

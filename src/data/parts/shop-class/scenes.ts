@@ -7,7 +7,7 @@ const code = (initial: string) => ({
 });
 
 /** 导入：一只猫 → 多只 → 字典 → 猫和狗 → 收成类 → 实例。后面沿虚拟宠物讲对象、类、属性和方法。 */
-export const scenes: DraftScene[] = [
+const scenes: DraftScene[] = [
   {
     id: "pet-one",
     title: "如何描述一只猫？",
@@ -413,3 +413,12 @@ print(p2.is_alive())`),
     },
   },
 ];
+
+/** 目录与页眉按这六段切。顺序与 scenes 一致。 */
+export const classWhy = scenes.slice(0, 6);
+export const classBuiltin = scenes.slice(6, 7);
+export const classDefine = scenes.slice(7, 10);
+export const classInit = scenes.slice(10, 13);
+export const classMethod = scenes.slice(13, 17);
+export const classPractice = scenes.slice(17);
+export { scenes };

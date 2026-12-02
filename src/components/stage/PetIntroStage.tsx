@@ -410,7 +410,7 @@ function Grow({ phase }: { phase: number }) {
               style={{ cursor: clickable && FN_LINES[id] ? 'pointer' : 'default' }}
             >
               <rect id={`fn-box-${id}`} width={FN.w} height={FN.h} rx="8" fill={on ? color : '#fff'} stroke={color} strokeWidth="2" />
-              <text x="10" y="24" fontSize="15" fontWeight="700" fill={on ? '#fff' : color}>
+              <text x="8" y="25" fontSize="18" fontWeight="700" fill={on ? '#fff' : color}>
                 {id === 'eat' ? 'eat' : id}
               </text>
             </g>
@@ -425,7 +425,7 @@ function Grow({ phase }: { phase: number }) {
               {name}
             </text>
             <rect x={16 + index * 210} y="412" width="92" height="28" rx="6" fill="#fff" stroke="#98a2b3" />
-            <text x={26 + index * 210} y="431" fontSize="13" fill="#667085">
+            <text x={26 + index * 210} y="431" fontSize="16" fill="#667085">
               行为
             </text>
           </g>
@@ -695,7 +695,7 @@ function ClassSide({
       <g id={`${idPrefix}-data`} transform={`translate(${origin[0]} ${origin[1]})`}>
         <rect width="250" height="128" rx="12" fill="#fff" stroke={color} strokeWidth={hot ? 3 : 2} />
         <text x="16" y="28" fontSize="22" fontWeight="700" fill={color}>{title}</text>
-        {!values && <text x="16" y="52" fontSize="15" fill="#667085">属性 attribute</text>}
+        {!values && <text x="16" y="52" fontSize="18" fill="#667085">属性 attribute</text>}
         {fields.map((field, index) => (
           <text
             key={field}
@@ -727,7 +727,7 @@ function ClassSide({
             )}
             <g transform={`translate(${fn[0]} ${fn[1]})`}>
               {!values && index === 0 && (
-                <text x="0" y="-14" fontSize="15" fill="#667085">方法 method</text>
+                <text x="0" y="-14" fontSize="18" fill="#667085">方法 method</text>
               )}
               <rect
                 width="150"
@@ -740,7 +740,7 @@ function ClassSide({
               <text
                 x="12"
                 y="26"
-                fontSize="16"
+                fontSize="18"
                 fontWeight="700"
                 fill={markFn && methods[index].startsWith(markFn) ? '#fff' : color}
               >

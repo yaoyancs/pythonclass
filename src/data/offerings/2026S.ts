@@ -1,6 +1,6 @@
 import type { Offering } from "../../types/scene";
 
-/** 2026 秋。最后一次理论课同一天讲文件和大模型。跨学期改课时/目录时复制本文件再改组装即可。 */
+/** 2026 秋。第 9 讲把对象、类和一层模块放在一起。文件读写仍留在知识块仓库，不进入本学期目录。 */
 export const offering2026S: Offering = {
   id: "2026S",
   term: "2026 秋",
@@ -229,68 +229,35 @@ export const offering2026S: Offering = {
     {
       id: "lesson09",
       number: 9,
-      title: "类",
-      blurb: "用类把数据和操作放在同一个对象上",
+      title: "对象、类和模块",
+      blurb: "用类组织状态和行为，再用模块把类放进文件",
       hours: 3,
       ready: true,
       homework: {
         title: "",
         items: [
           "定义类 Pet，__init__ 接收 name 和 hunger。方法 eat 把 hunger 减少 20，最低为 0。创建 Pet(\"橘子\", 80)，调用一次 eat，打印 name 和 hunger。自验：橘子 60。",
+          "在 pet.py 中定义类 Cat，__init__ 接收 name，属性 hunger 初始为 80。main.py 中 import pet，创建 pet.Cat(\"橘子\") 并打印 hunger。运行 pet.py 时若写了 if __name__ == \"__main__\" 下的自测，运行 main.py 不应把那段自测再执行一遍。",
         ],
       },
       parts: [
-        { id: "01", title: "类", ref: "shop-class" },
-      ],
-    },
-    {
-      id: "lesson10",
-      number: 10,
-      title: "模块与文件",
-      blurb: "先把类放进自己的模块，再让数据跨过程序结束。与大模型同一天讲授",
-      hours: 3,
-      ready: true,
-      homework: {
-        title: "",
-        items: [
-          "在 shop.py 中定义类 Order，__init__ 接收 name、price、cups，方法 line_total 返回单价乘杯数。在 if __name__ == \"__main__\": 下创建 Order(\"生椰拿铁\", 16, 2) 并打印 line_total。main.py 中 import shop，用 shop.Order 再算一次。运行 shop.py 会执行自测；运行 main.py 只打印 32，不执行自测。",
-          "定义 save_history(history) 与 load_history()。save 用 json.dump(..., ensure_ascii=False, indent=4) 写入 history.json。load 读回列表；文件不存在时捕获 FileNotFoundError 并返回 []。先在没有文件时打印 load_history()，再保存 [{\"role\": \"user\", \"text\": \"列表和元组有什么区别？\"}, {\"role\": \"ai\", \"text\": \"列表可变，元组不可变。\"}]，读回后分两行打印第一条的 role、第二条的 text。自验：[]；user；列表可变，元组不可变。",
-          "在 history.json 那一题的文件上新增一条用户消息「能举个例子吗？」。必须先 load_history，append 后再 save_history，不能把字典直接追加到文件末尾。打印 len(load_history())。自验：3。",
-        ],
-      },
-      parts: [
-        { id: "01", title: "模块与自定义模块", ref: "mod-import" },
-        { id: "02", title: "模块验收", ref: "class-close" },
-        { id: "03", title: "数据为什么要进文件", ref: "file-why" },
-        { id: "04", title: "打开、读取与写入", ref: "file-open" },
-        { id: "05", title: "关闭、编码与表格", ref: "file-csv" },
-        { id: "06", title: "保存对话结构", ref: "file-json" },
-        { id: "07", title: "路径与多个会话", ref: "file-os" },
-        { id: "08", title: "课上验收", ref: "file-close" },
-      ],
-    },
-    {
-      id: "lesson11",
-      number: 10,
-      label: "11",
-      title: "Python与大模型",
-      blurb: "模型起草代码，Python 按规格决定结果能不能保存。与模块和文件同一天讲授",
-      hours: 3,
-      ready: true,
-      homework: {
-        title: "本讲作业",
-        items: [
-          "及格条件为 score >= 60。先写下期望，再运行。scores = [59, 60, 61] 输出 2；换成 [60] 输出 1；换成 [] 输出 0。",
-          "通知为「周五晚上七点，在大学生活动中心举办Python交流会」。date 为 \"2026-11-07\" 时输出「不合格」，且不写入 activity.json。date 改为 None、地点为「大学生活动中心」时输出「已保存」，并生成 activity.json。",
-        ],
-      },
-      parts: [
-        { id: "01", title: "规格", ref: "llm-why" },
-        { id: "02", title: "模型起草", ref: "llm-request" },
-        { id: "03", title: "没有依据", ref: "llm-parse" },
-        { id: "04", title: "不通过不保存", ref: "llm-check" },
-        { id: "05", title: "分工", ref: "llm-pipeline" },
-        { id: "06", title: "交换验收", ref: "llm-close" },
+        { id: "01", title: "为什么需要类", ref: "class-why" },
+        { id: "02", title: "重新认识对象", ref: "class-builtin" },
+        { id: "03", title: "定义类与属性", ref: "class-define" },
+        { id: "04", title: "创建时初始化", ref: "class-init" },
+        { id: "05", title: "实例方法", ref: "class-method" },
+        { id: "06", title: "编程练习", ref: "class-practice" },
+        { id: "07", title: "类属性与实例属性", ref: "oop-attr" },
+        { id: "08", title: "对象引用、传参与复制", ref: "oop-ref" },
+        { id: "09", title: "封装与接口", ref: "oop-enc" },
+        { id: "10", title: "类方法与静态方法", ref: "oop-cm" },
+        { id: "11", title: "对象组合", ref: "oop-comp" },
+        { id: "12", title: "继承与方法重写", ref: "oop-inh" },
+        { id: "13", title: "多态与鸭子类型", ref: "oop-poly" },
+        { id: "14", title: "特殊方法", ref: "oop-sp" },
+        { id: "15", title: "综合实践与总结", ref: "oop-lab" },
+        { id: "16", title: "模块与自定义模块", ref: "mod-import" },
+        { id: "17", title: "综合项目作业", ref: "oop-project" },
       ],
     },
   ],

@@ -927,6 +927,8 @@ export interface SceneContent {
   oopFlow?: 'builtin' | 'define' | 'attr' | 'init' | 'method' | 'self' | 'wrap';
   /** 第 9 讲：类与对象课堂练习。阅读、纠错、独立编程。 */
   oopDrill?: 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6' | 'ex7' | 'ex8' | 'ex9';
+  /** 第 9 讲后半：类属性到模块之前的分步演示。值是 oop-next 页面 id。 */
+  oopNext?: string;
 }
 
 export interface VendGuideOption {

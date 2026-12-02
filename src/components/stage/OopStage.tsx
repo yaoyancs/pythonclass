@@ -142,17 +142,24 @@ export function OopGraph({ view, tall = false }: { view: OopView; tall?: boolean
             strokeWidth={item.hot ? 2.5 : 1.5}
             strokeDasharray={item.dashed ? '6 4' : undefined}
           />
-          <text x={item.x + 12} y={item.y + 24} fontSize={16} fontWeight={700} fill="#0A5C4F">
+          <text
+            x={item.x + (item.large ? 28 : 12)}
+            y={item.y + (item.large ? 52 : 30)}
+            fontSize={item.large ? 32 : 22}
+            fontWeight={700}
+            fill="#0A5C4F"
+          >
             {item.title}
           </text>
           {item.lines.map((row, index) => (
             <text
               key={row.id}
               id={row.id}
-              x={item.x + 12}
-              y={item.y + 48 + index * 22}
-              fontSize={15}
-              fontWeight={row.hot ? 700 : 400}
+              x={item.x + (item.large ? 28 : 12)}
+              y={item.y + (item.large ? 120 : 58) + index * (item.large ? 56 : 28)}
+              fontSize={item.large ? 30 : 20}
+              fontFamily="ui-monospace, monospace"
+              fontWeight={row.hot ? 700 : 500}
               fill={row.hot ? '#9A3412' : '#0A1210'}
             >
               {row.text}
@@ -173,7 +180,7 @@ export function OopGraph({ view, tall = false }: { view: OopView; tall?: boolean
             markerEnd={item.hot ? 'url(#oop-arrow-hot)' : 'url(#oop-arrow)'}
           />
           {item.label && (
-            <text x={(item.x1 + item.x2) / 2} y={(item.y1 + item.y2) / 2 - 6} fontSize={13} fill="#1F2E28">
+            <text x={(item.x1 + item.x2) / 2} y={(item.y1 + item.y2) / 2 - 8} fontSize={18} fill="#1F2E28">
               {item.label}
             </text>
           )}

@@ -27,6 +27,8 @@ export interface GBox {
   hot?: boolean;
   show: boolean;
   dashed?: boolean;
+  /** 大屏演示用的大字号。 */
+  large?: boolean;
 }
 
 export interface GEdge {
@@ -567,8 +569,9 @@ export function box(
   show: boolean,
   hot = false,
   dashed = false,
+  large = false,
 ): GBox {
-  return { id, x, y, w, h, title, lines, show, hot, dashed };
+  return { id, x, y, w, h, title, lines, show, hot, dashed, large };
 }
 
 export function edge(
@@ -741,9 +744,9 @@ function initView(phase: number): OopView {
     : [];
   return {
     boxes: [
-      box('manual1', 24, 24, 200, 96, '手写', [line('a', 'name = "橘子"'), line('b', 'hunger = 80')], phase <= 1, phase === 1),
-      box('manual2', 250, 24, 200, 96, '再手写', [line('c', 'name = "奶茶"'), line('d', 'hunger = 60')], phase <= 1, phase === 1),
-      box('wish', 500, 36, 280, 72, '希望的调用', [line('w', 'Cat("橘子", 80)')], phase === 2, true),
+      box('manual1', 36, 28, 440, 250, '第一只猫', [line('a', 'name = "橘子"'), line('b', 'hunger = 80')], phase <= 1, phase === 1, false, true),
+      box('manual2', 504, 28, 440, 250, '第二只猫，同样两行', [line('c', 'name = "奶茶"'), line('d', 'hunger = 60')], phase <= 1, phase === 1, false, true),
+      box('wish', 160, 90, 660, 180, '希望创建时一次传入', [line('w', 'Cat("橘子", 80)')], phase === 2, true, false, true),
       box('cls', 24, 150, 280, 120, 'Cat 类', [line('init', 'def __init__(self, name, hunger)', phase === 3 || phase === 6)], showClass, phase === 3),
       box('v1', 24, 310, 80, 44, 'cat1', [], bound1, phase === 9),
       box('i1', 140, 290, 210, name1 ? 100 : 64, phase >= 9 ? '实例 1' : '新实例', h1Lines, inst1, phase === 5),
