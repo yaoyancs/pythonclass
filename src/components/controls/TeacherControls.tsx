@@ -5,7 +5,6 @@ import { AnalyticsPanel } from './AnalyticsPanel';
 import { useTeacherAuth } from '../../hooks/useTeacherAuth';
 import { getClassLabel, rosterSummary } from '../../utils/rosterStorage';
 import { Button } from '../ui/Button';
-import { TeacherScriptButton } from './TeacherScriptPanel';
 import { AttendancePanel } from './AttendancePanel';
 import { ClassSwitcher } from './ClassSwitcher';
 import { JumpLessonPanel } from './JumpLessonPanel';
@@ -37,7 +36,6 @@ function PageControls({ trailing }: { trailing?: ReactNode }) {
         <Button variant="secondary" size="sm" onClick={() => setPanel('page')}>
           跳转到本讲某页
         </Button>
-        <TeacherScriptButton />
         <Button
           variant="secondary"
           size="sm"

@@ -28,7 +28,7 @@ function cue(
   return { minutes, goal, bridge, say, ask, mistakes, demo, when, expect, summary, optional };
 }
 
-/** 学生页面只显示代码和当前一步。完整讲稿从页脚「讲稿」打开。 */
+/** 学生页面只显示代码和当前一步。讲稿留在数据里，不出现在页面上。 */
 export const TEACHER_CUES: Record<string, TeacherCue> = {
   'pet-one': cue(
     '0～2 分钟',
@@ -879,7 +879,3 @@ export const TEACHER_CUES: Record<string, TeacherCue> = {
   'nx-single': cue('可选', '单下划线只是约定。', '有学生问私有。', ['外面仍然读得到、改得了。'], ['下划线会报错吗？'], ['把它讲成访问控制。'], ['读和改 _hunger。'], '不要主动展开。', '80，然后 10。', '约定给读代码的人看。', true),
   'nx-double': cue('可选', '双下划线是名称改写，不是绝对私有。', '学生把双下划线理解成安全边界时。', ['__hunger 被改写成 _Cat__hunger。', '用改写后的名字仍能访问。'], ['这是私有变量吗？'], ['说成外面绝对访问不到。'], ['打印 vars(cat)。'], '一句说完即可。', "{'_Cat__hunger': 80}。", '名称改写用来减少子类无意覆盖，不是安全机制。', true),
 };
-
-export function teacherCue(sceneId: string): TeacherCue | undefined {
-  return TEACHER_CUES[sceneId];
-}
