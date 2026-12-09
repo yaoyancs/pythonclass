@@ -25,56 +25,60 @@ function groupSharedNumber(lectures: LectureMeta[]): LectureMeta[][] {
   return rows;
 }
 
-function ReadyLectureLink({
-  lecture,
-  featured,
-}: {
-  lecture: LectureMeta;
-  featured?: boolean;
-}) {
+function HomeworkLink({ lecture }: { lecture: LectureMeta }) {
+  if (!lecture.homework) return null;
   return (
-    <div
-      className={`rounded-3xl bg-classroom-stage shadow-card border border-classroom-border ${
-        featured ? 'px-10 py-8' : 'px-8 py-5'
-      }`}
+    <Link
+      to={lectureHomeworkPath(lecture.id)}
+      className="shrink-0 text-base font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
     >
-      <Link
-        to={lecturePath(lecture.id)}
-        className="group flex items-center gap-6 transition-colors"
-      >
+      {lecture.homeworkLinkLabel ?? '本讲作业'}
+    </Link>
+  );
+}
+
+function FeaturedLecture({ lecture }: { lecture: LectureMeta }) {
+  return (
+    <div className="rounded-3xl border border-classroom-border bg-classroom-stage px-8 py-7 shadow-card sm:px-10">
+      <Link to={lecturePath(lecture.id)} className="group flex items-center gap-6">
         <div className="min-w-0 flex-1">
-          {featured && (
-            <p className="text-sm font-semibold tracking-[0.18em] text-accent mb-2">当前讲次</p>
-          )}
-          <p
-            className={`title-stage text-text-primary group-hover:text-accent transition-colors ${
-              featured ? 'text-4xl' : 'text-2xl'
-            }`}
-          >
+          <p className="mb-2 text-sm font-semibold tracking-[0.18em] text-accent">当前讲次</p>
+          <p className="title-stage text-3xl text-text-primary transition-colors group-hover:text-accent sm:text-4xl">
             第 {lectureLabel(lecture)} 讲　{lecture.title}
           </p>
         </div>
-        <span className="text-accent text-xl shrink-0 opacity-70 group-hover:opacity-100 transition-opacity">
-          →
-        </span>
+        <span className="shrink-0 text-2xl text-accent">→</span>
       </Link>
-      <p className={`text-text-secondary mt-2 ${featured ? 'text-xl' : 'text-base'}`}>
-        {lecture.blurb}
-        {lecture.homework && (
-          <>
-            <span className="mx-2 text-classroom-border">·</span>
-            <Link
-              to={lectureHomeworkPath(lecture.id)}
-              className="text-error hover:underline underline-offset-4"
-            >
-              {lecture.homeworkLinkLabel ?? '本讲作业'}
-            </Link>
-          </>
-        )}
-      </p>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <p className="max-w-3xl text-lg font-medium leading-relaxed text-text-secondary">{lecture.blurb}</p>
+        <HomeworkLink lecture={lecture} />
+      </div>
     </div>
   );
 }
+
+function ArchiveLecture({ lecture }: { lecture: LectureMeta }) {
+  return (
+    <div className="px-6 py-4 sm:px-8">
+      <Link to={lecturePath(lecture.id)} className="group block">
+        <p className="title-stage text-xl text-text-primary transition-colors group-hover:text-accent">
+          第 {lectureLabel(lecture)} 讲　{lecture.title}
+        </p>
+        <p className="mt-1 text-base font-medium leading-snug text-text-secondary">{lecture.blurb}</p>
+      </Link>
+      {lecture.homework && (
+        <div className="mt-2">
+          <HomeworkLink lecture={lecture} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+const TOPICS = [
+  { to: '/lesson/branch-contest', title: '多分支条件控制', note: '节选自第3讲' },
+  { to: '/lesson/string-slicing', title: '字符串切片', note: '节选自第2讲' },
+] as const;
 
 export function HomePage() {
   const [logoAvailable, setLogoAvailable] = useState(true);
@@ -95,7 +99,7 @@ export function HomePage() {
   return (
     <div className="min-h-full classroom-grid">
       <header className="bg-classroom-stage border-b border-classroom-border">
-        <div className="mx-auto max-w-5xl px-10 py-5 flex items-center gap-4">
+        <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-4 sm:px-10 sm:py-5">
           {logoAvailable ? (
             <img
               src="/logo.png"
@@ -117,21 +121,17 @@ export function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-10 py-10">
-        <div className="flex items-center gap-8">
-          <img
-            src="/python-logo.svg"
-            alt="Python"
-            className="h-28 w-28 shrink-0 object-contain"
-          />
+      <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-10 sm:py-10">
+        <div className="flex items-center gap-5">
+          <img src="/python-logo.svg" alt="" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
           <div className="min-w-0">
             <p className="text-sm font-semibold tracking-[0.22em] text-accent">{COURSE.role}</p>
-            <h1 className="title-stage text-6xl text-text-primary mt-3">{COURSE.title}</h1>
-            <p className="text-xl text-text-secondary mt-4 font-medium">
+            <h1 className="title-stage mt-1 text-4xl text-text-primary">{COURSE.title}</h1>
+            <p className="mt-2 text-base font-medium text-text-secondary sm:text-lg">
               {CURRENT_OFFERING.term}
-              <span className="mx-3 text-classroom-border">·</span>
+              <span className="mx-2 text-classroom-border">·</span>
               共 {COURSE.totalLectures} 讲
-              <span className="mx-3 text-classroom-border">·</span>
+              <span className="mx-2 text-classroom-border">·</span>
               {COURSE.practiceNote.split(/(PTA)/).map((part, index) =>
                 part === 'PTA' ? (
                   <a
@@ -139,7 +139,7 @@ export function HomePage() {
                     href="https://pintia.cn/home"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-accent hover:underline underline-offset-4"
+                    className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
                   >
                     PTA
                   </a>
@@ -147,69 +147,44 @@ export function HomePage() {
                   part
                 ),
               )}
-              <span className="mx-3 text-classroom-border">·</span>
-              <Link to="/outline" className="text-accent hover:underline underline-offset-4">
+              <span className="mx-2 text-classroom-border">·</span>
+              <Link to="/outline" className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
                 教学日历
               </Link>
             </p>
           </div>
         </div>
 
-        <section className="mt-6 grid grid-cols-2 gap-3">
-          <Link
-            to="/lesson/branch-contest"
-            className="group flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent-muted px-4 py-3 transition-colors hover:border-accent"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="title-stage text-xl text-text-primary group-hover:text-accent transition-colors">
-                多分支条件控制
-              </p>
-              <p className="text-sm text-text-secondary">节选自《第3讲 条件控制》</p>
-            </div>
-            <span className="text-accent">→</span>
-          </Link>
-          <Link
-            to="/lesson/string-slicing"
-            className="group flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent-muted px-4 py-3 transition-colors hover:border-accent"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="title-stage text-xl text-text-primary group-hover:text-accent transition-colors">
-                字符串切片
-              </p>
-              <p className="text-sm text-text-secondary">节选自《第2讲 变量和基本数据类型》</p>
-            </div>
-            <span className="text-accent">→</span>
-          </Link>
-        </section>
-
         {current.length > 0 && (
-          <section className="mt-12">
+          <section className="mt-8">
             {current.length === 1 ? (
-              <ReadyLectureLink lecture={current[0]!} featured />
+              <FeaturedLecture lecture={current[0]!} />
             ) : (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {current.map((lecture) => (
-                  <ReadyLectureLink key={lecture.id} lecture={lecture} featured />
+                  <FeaturedLecture key={lecture.id} lecture={lecture} />
                 ))}
               </div>
             )}
           </section>
         )}
 
-        <p className="mt-8 text-2xl font-semibold text-[#1B4F72]">课程结束，编程才刚刚开始</p>
+        <p className="title-kai mt-5 border-l-4 border-[#1B4F72] bg-[#E7F0F7] px-6 py-4 text-2xl leading-snug text-[#1B4F72] sm:text-3xl">
+          课程结束，编程才刚刚开始
+        </p>
 
         {earlierReady.length > 0 && (
           <section className="mt-8">
-            <p className="text-sm font-semibold text-text-secondary mb-3">已讲完</p>
-            <ol className="space-y-3">
+            <p className="mb-3 text-sm font-semibold tracking-[0.14em] text-text-secondary">已讲完</p>
+            <ol className="divide-y divide-classroom-border overflow-hidden rounded-3xl border border-classroom-border bg-classroom-stage shadow-card">
               {groupSharedNumber(earlierReady).map((row) => (
                 <li key={row.map((lecture) => lecture.id).join('-')}>
                   {row.length === 1 ? (
-                    <ReadyLectureLink lecture={row[0]!} />
+                    <ArchiveLecture lecture={row[0]!} />
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 divide-y divide-classroom-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
                       {row.map((lecture) => (
-                        <ReadyLectureLink key={lecture.id} lecture={lecture} />
+                        <ArchiveLecture key={lecture.id} lecture={lecture} />
                       ))}
                     </div>
                   )}
@@ -219,30 +194,54 @@ export function HomePage() {
           </section>
         )}
 
+        <section className="mt-8">
+          <p className="mb-3 text-sm font-semibold tracking-[0.14em] text-text-secondary">专题</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {TOPICS.map((topic) => (
+              <Link
+                key={topic.to}
+                to={topic.to}
+                className="group flex items-center justify-between gap-4 rounded-2xl border border-classroom-border bg-classroom-stage px-5 py-4 transition-colors hover:border-accent"
+              >
+                <span>
+                  <span className="title-stage block text-xl text-text-primary group-hover:text-accent">{topic.title}</span>
+                  <span className="mt-1 block text-sm text-text-secondary">{topic.note}</span>
+                </span>
+                <span className="text-accent">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {upcoming.length > 0 && (
           <section className="mt-8">
-            <p className="text-sm font-semibold text-text-secondary mb-3">后续讲次</p>
-            <ol className="space-y-3">
+            <p className="mb-3 text-sm font-semibold tracking-[0.14em] text-text-secondary">后续讲次</p>
+            <ol className="divide-y divide-classroom-border overflow-hidden rounded-3xl border border-dashed border-classroom-border bg-classroom-stage">
               {groupSharedNumber(upcoming).map((row) => (
                 <li key={row.map((lecture) => lecture.id).join('-')}>
                   {row.length === 1 ? (
                     row[0]!.ready ? (
-                      <ReadyLectureLink lecture={row[0]!} />
+                      <ArchiveLecture lecture={row[0]!} />
                     ) : (
                       <Link
                         to={lecturePath(row[0]!.id)}
-                        className="flex items-baseline gap-4 rounded-2xl border border-dashed border-classroom-border px-6 py-3 text-text-secondary hover:text-text-primary hover:border-accent/30 transition-colors"
+                        className="block px-6 py-4 text-text-secondary transition-colors hover:text-text-primary sm:px-8"
                       >
-                        <span className="shrink-0">第 {lectureLabel(row[0]!)} 讲</span>
-                        <span className="title-stage">{row[0]!.title}</span>
-                        <span className="text-sm">{row[0]!.blurb}</span>
+                        <span className="title-stage text-xl">第 {lectureLabel(row[0]!)} 讲　{row[0]!.title}</span>
+                        <span className="mt-1 block text-base">{row[0]!.blurb}</span>
                       </Link>
                     )
                   ) : (
-                    <div className="grid grid-cols-2 gap-3">
-                      {row.map((lecture) => (
-                        <ReadyLectureLink key={lecture.id} lecture={lecture} />
-                      ))}
+                    <div className="grid grid-cols-1 sm:grid-cols-2">
+                      {row.map((lecture) =>
+                        lecture.ready ? (
+                          <ArchiveLecture key={lecture.id} lecture={lecture} />
+                        ) : (
+                          <Link key={lecture.id} to={lecturePath(lecture.id)} className="block px-6 py-4 text-text-secondary sm:px-8">
+                            <span className="title-stage text-xl">第 {lectureLabel(lecture)} 讲　{lecture.title}</span>
+                          </Link>
+                        ),
+                      )}
                     </div>
                   )}
                 </li>
