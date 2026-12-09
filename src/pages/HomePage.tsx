@@ -196,6 +196,8 @@ export function HomePage() {
           </section>
         )}
 
+        <p className="mt-8 text-2xl font-semibold text-[#1B4F72]">课程结束，编程才刚刚开始</p>
+
         {earlierReady.length > 0 && (
           <section className="mt-8">
             <p className="text-sm font-semibold text-text-secondary mb-3">已讲完</p>
