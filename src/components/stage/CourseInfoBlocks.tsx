@@ -1,5 +1,24 @@
 import type { CatalogItem, GalleryLink, GradeItem, InfoCard, SceneImage, ScheduleBlock } from '../../types/scene';
 import { Fragment, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+
+function GradeNote({ note, href }: { note?: string; href?: string }) {
+  if (!note) return null;
+  if (!href) return note;
+  const className = 'font-medium text-accent underline underline-offset-4';
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={className}>
+        {note}
+      </a>
+    );
+  }
+  return (
+    <Link to={href} className={className}>
+      {note}
+    </Link>
+  );
+}
 
 export function SceneSideImage({ image, stacked = false }: { image: SceneImage; stacked?: boolean }) {
   return (
@@ -226,7 +245,9 @@ export function GradeTable({ items }: { items: GradeItem[] }) {
                     >
                       {child.percent}
                     </td>
-                    <td className="px-8 py-3 text-lg text-text-secondary">{child.note ?? ''}</td>
+                    <td className="px-8 py-3 text-lg text-text-secondary">
+                      <GradeNote note={child.note} href={child.href} />
+                    </td>
                   </tr>
                   {child.replaceWith && (
                     <tr className="border-b border-classroom-border/40">

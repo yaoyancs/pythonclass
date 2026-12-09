@@ -71,6 +71,8 @@ export interface GradeLine {
   label: string;
   percent: string;
   note?: string;
+  /** 说明文字的跳转地址；站内路径走路由，外链新开页 */
+  href?: string;
   /** 划掉本行，下一行用红色写出替换内容 */
   replaceWith?: { label: string; percent: string; note?: string };
 }

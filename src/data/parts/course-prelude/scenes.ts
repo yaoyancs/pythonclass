@@ -1,5 +1,6 @@
 import type { DraftScene } from "../../../types/scene";
 import { COURSE_SCHEDULE } from "../../calendar";
+import { lectureHomeworkPath } from "../../course";
 
 export const scenes: DraftScene[] = [
   {
@@ -76,10 +77,8 @@ export const scenes: DraftScene[] = [
             {
               label: "综合项目",
               percent: "15%",
-              replaceWith: {
-                label: "PTA综合练习（每周一次，约5次）",
-                percent: "15%",
-              },
+              note: "综合大作业 Deadline：2027.1.8 23:00",
+              href: lectureHomeworkPath("lesson09"),
             },
           ],
         },
