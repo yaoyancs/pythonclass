@@ -261,7 +261,7 @@ export const offering2026S: Offering = {
       id: "lesson10",
       number: 10,
       title: "知识脉络",
-      blurb: "把数据、计算和组织连起来",
+      blurb: "课程完结，期末考试关注考试周通知，预祝大家会的都考考的都会",
       hours: 3,
       ready: true,
       prelude: ["review-atlas"],
