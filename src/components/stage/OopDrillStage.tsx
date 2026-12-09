@@ -4,9 +4,7 @@ import { useStageAdvance } from '../../hooks/useStageAdvance';
 import {
   DRILL_KIND,
   HEAL_ROWS,
-  LIGHT_FIX,
   READ_STEPS,
-  VIDEO_FIX,
   fixLooksSolved,
   readQuestions,
   readView,
@@ -150,12 +148,11 @@ function FixDrill({ id }: { id: 'ex4' | 'ex5' }) {
   }, [id]);
 
   const asked =
-    id === 'ex5' ? '调用 turn_on() 时明明没有显式传递参数，为什么会产生 TypeError？' : '程序能否正常运行？错在哪里？';
+    id === 'ex5' ? 'lamp.turn_on() 为什么是 TypeError？' : '程序能否正常运行？错在哪里？';
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-y-auto bg-white px-3 py-2">
       <p className="text-lg text-text-primary">{asked}</p>
-      <p className="mt-1 text-base text-text-secondary">左侧改代码后点运行。下面的过程用来对照，不会改你的代码。</p>
       {result && (
         <p className="mt-2 text-lg font-semibold text-text-primary">
           {result.error
@@ -188,22 +185,6 @@ function FixDrill({ id }: { id: 'ex4' | 'ex5' }) {
           {phase + 1} / {max + 1}
         </span>
       </div>
-      <details className="mt-2 text-base text-text-secondary">
-        <summary>参考答案</summary>
-        {id === 'ex4' ? (
-          <div className="mt-1 space-y-2 text-text-primary">
-            <p>访问 v.title 时产生 AttributeError。初始化方法只给局部变量 title 重新赋值，没有创建实例属性。</p>
-            <pre className="whitespace-pre-wrap font-mono text-base">{VIDEO_FIX}</pre>
-            <p>输出：Python入门</p>
-          </div>
-        ) : (
-          <div className="mt-1 space-y-2 text-text-primary">
-            <p>lamp.turn_on() 等价于 Light.turn_on(lamp)。实例会被自动传进去，但 turn_on 没有形参接收它，所以在绑定参数时就 TypeError，方法体还没执行。</p>
-            <pre className="whitespace-pre-wrap font-mono text-base">{LIGHT_FIX}</pre>
-            <p>输出：True</p>
-          </div>
-        )}
-      </details>
     </div>
   );
 }
@@ -214,7 +195,7 @@ function videoCaption(trace: 'bug' | 'fix', phase: number) {
       '调用 Video("Python入门")，形参 title 接到这个字符串。',
       'title = title 只是局部变量自己赋给自己，实例上没有 title。',
       '栈帧结束，实例仍然是空的。',
-      'print(v.title) 找不到属性，高亮这一句，抛出 AttributeError。',
+      'print(v.title) 找不到属性，抛出 AttributeError。',
     ][phase];
   }
   return [

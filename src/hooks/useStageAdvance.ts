@@ -30,9 +30,16 @@ export function getBeatPhase() {
 /** 课堂分步动画：注册点击/空格/→ 推进，切场景时重置。 */
 export function useStageAdvance(sceneId: string, maxPhase: number, enabled = true) {
   const [phase, setPhase] = useState(0);
+  const [boundScene, setBoundScene] = useState(sceneId);
   const phaseRef = useRef(0);
   const maxRef = useRef(maxPhase);
   maxRef.current = maxPhase;
+
+  if (boundScene !== sceneId) {
+    setBoundScene(sceneId);
+    phaseRef.current = 0;
+    setPhase(0);
+  }
 
   useEffect(() => {
     phaseRef.current = 0;
@@ -63,6 +70,14 @@ export function useStageAdvance(sceneId: string, maxPhase: number, enabled = tru
     setPhase(0);
   }, []);
 
+  const go = useCallback((next: number) => {
+    const clamped = Math.max(0, Math.min(maxRef.current, next));
+    if (clamped === phaseRef.current) return false;
+    phaseRef.current = clamped;
+    setPhase(clamped);
+    return true;
+  }, []);
+
   useEffect(() => {
     if (!enabled) return;
     window.__pyclassStageAdvance = () => advance();
@@ -73,5 +88,5 @@ export function useStageAdvance(sceneId: string, maxPhase: number, enabled = tru
     };
   }, [advance, retreat, enabled]);
 
-  return { phase, advance, retreat, reset, done: phase >= maxPhase };
+  return { phase, advance, retreat, reset, go, done: phase >= maxPhase };
 }

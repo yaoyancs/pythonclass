@@ -1,10 +1,10 @@
 import type { Offering } from "../../types/scene";
 
-/** 2026 秋。第 9 讲把对象、类和一层模块放在一起。文件读写仍留在知识块仓库，不进入本学期目录。 */
+/** 2026 秋。第 9 讲保留导入，从「使用对象」起按最后一次课的 100 分钟路径排，模块之后补充模块、包与库。第 10 讲是知识关系回顾。文件读写仍留在知识块仓库，不进入本学期目录。 */
 export const offering2026S: Offering = {
   id: "2026S",
   term: "2026 秋",
-  currentLectureNumber: 9,
+  currentLectureNumber: 10,
   lectures: [
     {
       id: "lesson01",
@@ -230,35 +230,42 @@ export const offering2026S: Offering = {
       id: "lesson09",
       number: 9,
       title: "对象、类和模块",
-      blurb: "用类组织状态和行为，再用模块把类放进文件",
+      blurb: "用同一只虚拟宠物把类、方法和模块走完，补充模块、包与库，再进入全课回顾",
       hours: 3,
       ready: true,
       homework: {
         title: "",
+        linkLabel: "综合项目作业",
+        sceneId: "oop-project",
         items: [
           "定义类 Pet，__init__ 接收 name 和 hunger。方法 eat 把 hunger 减少 20，最低为 0。创建 Pet(\"橘子\", 80)，调用一次 eat，打印 name 和 hunger。自验：橘子 60。",
           "在 pet.py 中定义类 Cat，__init__ 接收 name，属性 hunger 初始为 80。main.py 中 import pet，创建 pet.Cat(\"橘子\") 并打印 hunger。运行 pet.py 时若写了 if __name__ == \"__main__\" 下的自测，运行 main.py 不应把那段自测再执行一遍。",
         ],
       },
       parts: [
-        { id: "01", title: "为什么需要类", ref: "class-why" },
-        { id: "02", title: "重新认识对象", ref: "class-builtin" },
-        { id: "03", title: "定义类与属性", ref: "class-define" },
-        { id: "04", title: "创建时初始化", ref: "class-init" },
-        { id: "05", title: "实例方法", ref: "class-method" },
-        { id: "06", title: "编程练习", ref: "class-practice" },
-        { id: "07", title: "类属性与实例属性", ref: "oop-attr" },
-        { id: "08", title: "对象引用、传参与复制", ref: "oop-ref" },
-        { id: "09", title: "封装与接口", ref: "oop-enc" },
-        { id: "10", title: "类方法与静态方法", ref: "oop-cm" },
-        { id: "11", title: "对象组合", ref: "oop-comp" },
-        { id: "12", title: "继承与方法重写", ref: "oop-inh" },
-        { id: "13", title: "多态与鸭子类型", ref: "oop-poly" },
-        { id: "14", title: "特殊方法", ref: "oop-sp" },
-        { id: "15", title: "综合实践与总结", ref: "oop-lab" },
-        { id: "16", title: "模块与自定义模块", ref: "mod-import" },
-        { id: "17", title: "综合项目作业", ref: "oop-project" },
+        { id: "01", title: "0～10分钟 · 类的定义与对象创建", ref: "class-open" },
+        { id: "02", title: "10～25分钟 · 方法与 self", ref: "self-bind" },
+        { id: "03", title: "25～35分钟 · 初始化方法与实例属性", ref: "class-boot" },
+        { id: "04", title: "35～45分钟 · 对象状态、行为与方法调用", ref: "class-act" },
+        { id: "05", title: "45～55分钟 · 实例属性与类属性", ref: "oop-attr" },
+        { id: "06", title: "55～65分钟 · 对象引用与容器中的对象", ref: "oop-ref" },
+        { id: "07", title: "65～80分钟 · 封装、继承、重写与多态", ref: "oop-idea" },
+        { id: "08", title: "80～90分钟 · 虚拟宠物完整项目", ref: "pet-game" },
+        { id: "09", title: "90～100分钟 · 从单文件到模块与包", ref: "mod-import" },
+        { id: "10", title: "补充 · 模块、包与库", ref: "mod-lib" },
+        { id: "11", title: "100～120分钟 · 全课程回顾", ref: "review-atlas" },
+        { id: "12", title: "课后 · 综合项目作业", ref: "oop-project" },
       ],
+    },
+    {
+      id: "lesson10",
+      number: 10,
+      title: "知识脉络",
+      blurb: "把数据、计算和组织连起来",
+      hours: 3,
+      ready: true,
+      prelude: ["review-atlas"],
+      parts: [],
     },
   ],
 };

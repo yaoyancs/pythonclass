@@ -95,6 +95,11 @@ import { LoopDrillFlowsStage } from './LoopDrillFlowsStage';
 import { LoopWrapStage } from './LoopWrapStage';
 import { CodeBeatsStage } from './CodeBeatsStage';
 import { TeachingScriptStage } from './TeachingScriptStage';
+import { ReviewMapStage } from './ReviewMapStage';
+import { ImportSwitchStage } from './ImportSwitchStage';
+import { SelfBindStage } from './SelfBindStage';
+import { PetLiveStage } from './PetLiveStage';
+import { PetFilesStage, PetLoopStage, PetManageStage, PetPlayStage, PetRefactorStage } from './PetProjectStage';
 
 export function TeachingStage() {
   const { scene, lesson, state, dispatch } = useSceneEngine();
@@ -112,6 +117,8 @@ export function TeachingStage() {
       content.images?.length ||
       content.gallery ||
       content.infoCards ||
+      content.gridTable ||
+      scene.prediction ||
       content.schedule ||
       content.gradeItems ||
       content.catalog ||
@@ -200,6 +207,49 @@ export function TeachingStage() {
     );
   }
 
+  if (content.importSwitch) {
+    return (
+      <section className="h-full overflow-hidden">
+        <ImportSwitchStage />
+      </section>
+    );
+  }
+
+  if (content.reviewMap) {
+    return (
+      <section className="h-full overflow-hidden">
+        <ReviewMapStage mode={content.reviewMap.mode} sceneId={scene.id} />
+      </section>
+    );
+  }
+
+  if (content.selfBind) {
+    return (
+      <section className="h-full overflow-hidden">
+        <SelfBindStage kind={content.selfBind} sceneId={scene.id} />
+      </section>
+    );
+  }
+
+  if (content.petLive) {
+    return (
+      <section className="h-full overflow-hidden">
+        <PetLiveStage sceneId={scene.id} />
+      </section>
+    );
+  }
+
+  if (content.petGame) {
+    const view = {
+      play: <PetPlayStage />,
+      loop: <PetLoopStage />,
+      manage: <PetManageStage />,
+      refactor: <PetRefactorStage />,
+      files: <PetFilesStage />,
+    }[content.petGame];
+    return <section className="h-full overflow-hidden">{view}</section>;
+  }
+
   if (content.petIntro) {
     return (
       <section className="h-full overflow-hidden">
@@ -225,7 +275,7 @@ export function TeachingStage() {
   }
 
   if (content.oopDrill) {
-    const lab = content.oopDrill === 'ex6' || content.oopDrill === 'ex7' || content.oopDrill === 'ex8' || content.oopDrill === 'ex9';
+    const lab = content.oopDrill === 'ex6';
     return (
       <section className="h-full overflow-hidden">
         {lab ? <OopLabStage id={content.oopDrill} /> : <OopDrillStage id={content.oopDrill} sceneId={scene.id} />}
@@ -236,12 +286,12 @@ export function TeachingStage() {
   return (
     <section
       className={`grid h-full overflow-hidden ${
-        content.compareTable
+        content.compareTable || content.gridTable
           ? 'items-start justify-items-stretch'
           : pinTop || content.flowDiagram || content.codeComparison || (content.bulletPoints && !content.headline)
             ? 'place-items-start'
             : 'place-items-center'
-      } ${isFullscreen ? (pinTop || content.compareTable ? 'px-8 pt-2 pb-2' : 'px-10 py-8') : scene.editorSide === 'left' ? (content.flowDiagram ? 'px-4 py-2' : 'px-6 py-6') : 'px-14 py-10'}`}
+      } ${isFullscreen ? (pinTop || content.compareTable || content.gridTable ? 'px-8 pt-2 pb-2' : 'px-10 py-8') : scene.editorSide === 'left' ? (content.flowDiagram ? 'px-4 py-2' : 'px-6 py-6') : 'px-14 py-10'}`}
     >
       <div className={`w-full overflow-y-auto ${content.flowDiagram ? 'h-full' : 'max-h-full'}`}>
         {content.headline && (
@@ -251,7 +301,7 @@ export function TeachingStage() {
             } ${
               imageBesideText
                 ? 'whitespace-nowrap text-[clamp(1.75rem,4.6vw,3.75rem)] leading-[1.2]'
-                : content.flowDiagram
+                : content.flowDiagram || content.gridTable
                   ? 'text-3xl leading-tight'
                 : content.typeProbe || content.typeMap || content.containerMap || content.containerMap
                   ? 'text-[2.35rem] leading-tight'
@@ -342,6 +392,8 @@ export function TeachingStage() {
                 className={
                   content.images?.length
                     ? 'mt-2 text-3xl font-medium leading-snug text-text-primary'
+                    : content.gridTable
+                    ? 'mt-3 text-lg font-medium leading-snug text-text-primary'
                     : compactWithMedia
                     ? 'mt-3 text-lg font-medium leading-relaxed text-text-secondary'
                     : (content.bulletPoints?.length ?? 0) >= 5
@@ -452,30 +504,37 @@ export function TeachingStage() {
             )}
 
             {content.gridTable && (
-              <table className={`${content.headline ? 'mt-8' : 'mt-1'} w-full table-fixed border-collapse text-center`}>
+              <table className={`${content.headline ? 'mt-4' : 'mt-1'} w-full table-fixed border-collapse text-center`}>
                 <thead>
                   <tr className="border-b border-classroom-border text-text-secondary">
-                    {content.gridTable.headers.map((header, index) => (
-                      <th
-                        key={header}
-                        className={`py-1.5 text-xl font-semibold ${index === 0 ? 'text-left' : ''}`}
-                      >
-                        {header}
-                      </th>
-                    ))}
+                    {content.gridTable.headers.map((header, index) => {
+                      const isLabel = index === 0 || (content.gridTable!.headers[0] !== '' && header === content.gridTable!.headers[0]);
+                      return (
+                        <th
+                          key={`${index}-${header}`}
+                          className={`px-2 py-1.5 text-xl font-semibold ${isLabel ? 'text-left text-accent' : ''}`}
+                        >
+                          {header}
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody>
                   {content.gridTable.rows.map((row) => (
                     <tr key={row[0]} className="border-b border-classroom-border/70">
-                      {row.map((cell, index) => (
-                        <td
-                          key={`${row[0]}-${index}`}
-                          className={`py-1.5 text-xl text-text-primary ${index === 0 ? 'text-left font-semibold text-accent' : ''}`}
-                        >
-                          {cell}
-                        </td>
-                      ))}
+                      {row.map((cell, index) => {
+                        const header = content.gridTable!.headers[index] ?? '';
+                        const isLabel = index === 0 || (content.gridTable!.headers[0] !== '' && header === content.gridTable!.headers[0]);
+                        return (
+                          <td
+                            key={`${row[0]}-${index}`}
+                            className={`px-2 py-1.5 text-xl text-text-primary ${isLabel ? 'text-left font-semibold text-accent' : ''}`}
+                          >
+                            {cell}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))}
                 </tbody>

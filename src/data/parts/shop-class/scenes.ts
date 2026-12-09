@@ -120,7 +120,7 @@ def dog_walk(dog):
   },
   {
     id: "oop-builtin",
-    title: "重新认识对象",
+    title: "从使用类型到定义类型",
     type: "run",
     layout: "split",
     editorSide: "left",
@@ -129,7 +129,7 @@ def dog_walk(dog):
   },
   {
     id: "oop-define",
-    title: "定义类，创建对象",
+    title: "类与实例",
     type: "run",
     layout: "split",
     editorSide: "left",
@@ -139,7 +139,7 @@ def dog_walk(dog):
   },
   {
     id: "oop-attr",
-    title: "给对象加属性",
+    title: "从重复赋值到初始化",
     type: "run",
     layout: "split",
     editorSide: "left",
@@ -174,7 +174,7 @@ print(p1 is p3)`),
   },
   {
     id: "oop-init",
-    title: "创建时初始化",
+    title: "初始化过程",
     type: "run",
     layout: "split",
     editorSide: "left",
@@ -218,7 +218,7 @@ print(v.title)`),
   },
   {
     id: "oop-method",
-    title: "实例方法",
+    title: "逐步写出宠物类",
     type: "run",
     layout: "split",
     editorSide: "left",
@@ -282,7 +282,7 @@ lamp.turn_on()`),
   },
   {
     id: "oop-wrap",
-    title: "这一阶段",
+    title: "类、实例和方法",
     type: "run",
     layout: "split",
     editorSide: "left",
@@ -322,103 +322,26 @@ v.backward(50)
 print(v.position)`),
   },
   {
-    id: "oop-ex7",
-    title: "编程：手机电池",
-    type: "run",
-    layout: "split",
-    editorSide: "left",
-    content: { oopDrill: "ex7" },
-    code: code(`class Battery:
-    def __init__(self, power):
-        pass
-
-    def charge(self, n):
-        pass
-
-    def use(self, n):
-        pass
-
-    def status(self):
-        pass
-
-
-b = Battery(60)
-b.use(45)
-print(b.status())
-b.charge(30)
-print(b.power)
-b.use(80)
-print(b.status())`),
-  },
-  {
-    id: "oop-ex8",
-    title: "编程：图片尺寸",
-    type: "run",
-    layout: "split",
-    editorSide: "left",
-    content: { oopDrill: "ex8" },
-    code: code(`class Image:
-    def __init__(self, width, height):
-        pass
-
-    def rotate(self):
-        pass
-
-    def crop(self, w, h):
-        pass
-
-    def pixels(self):
-        pass
-
-
-img = Image(800, 600)
-img.rotate()
-print(img.width, img.height)
-img.crop(400, 500)
-print(img.pixels())`),
-  },
-  {
-    id: "oop-ex9",
-    title: "编程：角色对战",
-    type: "run",
-    layout: "split",
-    editorSide: "left",
-    content: { oopDrill: "ex9" },
-    code: code(`class Player:
-    def __init__(self, name, hp, damage):
-        pass
-
-    def attack(self, other):
-        pass
-
-    def is_alive(self):
-        pass
-
-
-p1 = Player("战士", 100, 30)
-p2 = Player("法师", 80, 40)
-p1.attack(p2)
-p2.attack(p1)
-print(p1.hp, p2.hp)
-print(p2.is_alive())`),
-  },
-  {
     id: "oop-homework",
     title: "课后作业",
     type: "explain",
     layout: "fullscreen",
     content: {
-      headline: "课后作业",
-      bulletPoints: [],
+      headline: "本阶段作业",
+      bulletPoints: [
+        "定义类 Pet，__init__ 接收 name 和 hunger。方法 eat 把 hunger 减少 20，最低为 0。创建 Pet(\"橘子\", 80)，调用一次 eat，打印 name 和 hunger。自验：橘子 60。",
+      ],
     },
   },
 ];
 
-/** 目录与页眉按这六段切。顺序与 scenes 一致。 */
+/** 目录与页眉按这几段切。顺序与 scenes 一致。编程练习只留收束和视频播放器。 */
 export const classWhy = scenes.slice(0, 6);
 export const classBuiltin = scenes.slice(6, 7);
 export const classDefine = scenes.slice(7, 10);
 export const classInit = scenes.slice(10, 13);
 export const classMethod = scenes.slice(13, 17);
-export const classPractice = scenes.slice(17);
+export const classPractice = scenes.filter(
+  (scene) => scene.id === "oop-wrap" || scene.id === "oop-ex6",
+);
 export { scenes };

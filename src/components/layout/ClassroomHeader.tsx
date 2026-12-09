@@ -227,13 +227,17 @@ export function ClassroomHeader({
           >
             {lesson.subtitle}
           </Link>
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-accent shrink-0"
-            aria-hidden
-          />
-          <p className="text-lg text-highlight truncate min-w-0">
-            {sectionLabel}
-          </p>
+          {sectionLabel ? (
+            <>
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-accent shrink-0"
+                aria-hidden
+              />
+              <p className="text-lg text-highlight truncate min-w-0">
+                {sectionLabel}
+              </p>
+            </>
+          ) : null}
         </div>
       </div>
 

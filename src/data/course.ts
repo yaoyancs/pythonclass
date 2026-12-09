@@ -26,6 +26,8 @@ export interface LectureMeta {
   /** 封面显示的讲次编号，缺省用 number */
   label?: string;
   homework?: LectureHomework;
+  /** 封面作业链接文字，缺省由页面显示「本讲作业」 */
+  homeworkLinkLabel?: string;
 }
 
 export function lectureLabel(meta: Pick<LectureMeta, 'number' | 'label'>): string {
@@ -42,6 +44,10 @@ export function lectureHomeworkPath(id: string): string {
 }
 
 export function findHomeworkSceneIndex(lesson: Lesson): number {
+  if (lesson.homeworkSceneId) {
+    const targeted = lesson.scenes.findIndex((scene) => scene.id === lesson.homeworkSceneId);
+    if (targeted >= 0) return targeted;
+  }
   return lesson.scenes.findIndex(
     (scene) =>
       scene.content.headline === '课后作业' ||
@@ -64,6 +70,7 @@ export function lectureMetaFromSpec(spec: LectureSpec): LectureMeta {
     ready: spec.ready,
     label: spec.label,
     homework: spec.homework,
+    homeworkLinkLabel: spec.homework?.linkLabel,
   };
 }
 

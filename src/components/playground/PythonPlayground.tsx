@@ -12,6 +12,8 @@ import { useExecTrace } from '../stage/BranchContestStage';
 import { useStepCursor } from '../stage/StepRunStage';
 import { getBeatPhase, subscribeBeatPhase, useStageAdvance } from '../../hooks/useStageAdvance';
 import { oopStep } from '../../data/parts/shop-class/oopFlow';
+import { getSelfCode, selfStep, subscribeSelfCode } from '../../data/parts/self-bind/flow';
+import { LIVE_STEPS } from '../../data/parts/pet-live/flow';
 import { nextStep } from '../../data/parts/oop-next/flow';
 import { DRILL_KIND, getOopDrillOn, readFocus, subscribeOopDrill } from '../../data/parts/shop-class/oopDrill';
 import { getPetPick, petStep, subscribePetPick } from '../../data/parts/shop-class/petIntro';
@@ -38,17 +40,22 @@ export function PythonPlayground({ embedded = false }: { embedded?: boolean }) {
   const petKind = scene.content.petIntro;
   const oopKind = scene.content.oopFlow;
   const nextKind = scene.content.oopNext;
+  const selfKind = scene.content.selfBind;
+  const live = scene.content.petLive;
   const beat = useSyncExternalStore(subscribeBeatPhase, getBeatPhase, getBeatPhase);
   const pet = petKind ? petStep(petKind, beat) : undefined;
   const oop = oopKind ? oopStep(oopKind, beat) : undefined;
   const nxt = nextKind ? nextStep(nextKind, beat) : undefined;
+  const self = selfKind ? selfStep(selfKind, beat) : undefined;
+  const liveStep = live ? LIVE_STEPS[Math.min(beat, LIVE_STEPS.length - 1)] : undefined;
+  const selfPick = useSyncExternalStore(subscribeSelfCode, getSelfCode, getSelfCode);
   const drillId = scene.content.oopDrill;
   const drillOn = useSyncExternalStore(subscribeOopDrill, getOopDrillOn, getOopDrillOn);
   const drillFocus = drillId && drillOn ? readFocus(drillId, beat) : undefined;
   const hideDrillRun = Boolean(drillId && DRILL_KIND[drillId] === 'read');
   const petPick = useSyncExternalStore(subscribePetPick, getPetPick, getPetPick);
-  const evolutionCode = nxt?.code ?? oop?.code ?? pet?.code ?? evolutionSteps[evolution.phase];
-  const evolutionLine = petPick ? undefined : nxt?.focus ?? oop?.focus ?? pet?.focus ?? evolutionSpec?.focus?.[evolution.phase];
+  const evolutionCode = selfPick ?? liveStep?.code ?? self?.code ?? nxt?.code ?? oop?.code ?? pet?.code ?? evolutionSteps[evolution.phase];
+  const evolutionLine = petPick ? undefined : liveStep?.focus ?? self?.focus ?? nxt?.focus ?? oop?.focus ?? pet?.focus ?? evolutionSpec?.focus?.[evolution.phase];
   const evolutionCaption = evolutionSpec?.captions?.[evolution.phase];
   const runEnabled = canRun(scene, state, isReady);
   const mode = scene.content.branchContest?.mode ?? scene.content.conditionPath?.mode;
@@ -186,7 +193,7 @@ export function PythonPlayground({ embedded = false }: { embedded?: boolean }) {
 
         <CodeEditor
           activeLine={tracing ? trace.line : drillFocus?.line ?? evolutionLine ?? stepLine ?? scene.content.codeFocusLine}
-          activeLines={petPick ?? drillFocus?.lines ?? nxt?.focusLines ?? oop?.focusLines ?? pet?.focusLines}
+          activeLines={petPick ?? drillFocus?.lines ?? liveStep?.focusLines ?? self?.focusLines ?? nxt?.focusLines ?? oop?.focusLines ?? pet?.focusLines}
           lineNote={tracing ? trace.note : undefined}
           fontSize={24}
           heightPx={scene.pairedCode ? 520 : inputPrompt ? 280 : undefined}

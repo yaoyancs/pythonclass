@@ -16,6 +16,8 @@ export function OopStage({ kind, sceneId }: Props) {
   const [hunger1, setHunger1] = useState(80);
   const [hunger2, setHunger2] = useState(60);
   const [who, setWho] = useState<'cat1' | 'cat2' | null>(null);
+  const [initName, setInitName] = useState('橘子');
+  const [initEnergy, setInitEnergy] = useState('50');
 
   useEffect(() => {
     setPlaying(false);
@@ -23,6 +25,8 @@ export function OopStage({ kind, sceneId }: Props) {
     setHunger1(80);
     setHunger2(60);
     setWho(null);
+    setInitName('橘子');
+    setInitEnergy('50');
   }, [sceneId]);
 
   useEffect(() => {
@@ -44,11 +48,19 @@ export function OopStage({ kind, sceneId }: Props) {
     else setHunger2((value) => value - 20);
   };
 
-  const view = oopView(kind, phase, { hunger1, hunger2, who });
+  const view = oopView(kind, phase, { hunger1, hunger2, who, initName, initEnergy });
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white px-3 py-2">
       <OopGraph view={view} />
+      {kind === 'init' && (
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-lg text-text-primary">
+          <span>初始化参数</span>
+          <input value={initName} onChange={(event) => setInitName(event.target.value)} className="w-28 rounded border border-border-light px-2 py-1 font-mono" />
+          <input value={initEnergy} onChange={(event) => setInitEnergy(event.target.value)} className="w-20 rounded border border-border-light px-2 py-1 font-mono" />
+          <span className="font-mono">p1 = Pet("{initName}", {initEnergy})</span>
+        </div>
+      )}
       {kind === 'self' && phase === 5 && (
         <div className="mb-2 flex flex-wrap items-center gap-2">
           <Ctrl onClick={() => eat('cat1')}>cat1.eat()</Ctrl>
@@ -167,25 +179,48 @@ export function OopGraph({ view, tall = false }: { view: OopView; tall?: boolean
           ))}
         </g>
       ))}
-      {view.edges.map((item) => (
-        <g key={item.id} id={item.id} opacity={item.show ? 1 : 0}>
-          <line
-            x1={item.x1}
-            y1={item.y1}
-            x2={item.x2}
-            y2={item.y2}
-            stroke={item.hot ? '#9A3412' : '#0A5C4F'}
-            strokeWidth={item.hot ? 2.5 : 1.5}
-            strokeDasharray={item.dashed ? '6 4' : undefined}
-            markerEnd={item.hot ? 'url(#oop-arrow-hot)' : 'url(#oop-arrow)'}
-          />
-          {item.label && (
-            <text x={(item.x1 + item.x2) / 2} y={(item.y1 + item.y2) / 2 - 8} fontSize={18} fill="#1F2E28">
-              {item.label}
-            </text>
-          )}
-        </g>
-      ))}
+      {view.edges.map((item) => {
+        const color = item.hot ? '#9A3412' : '#0A5C4F';
+        const marker = item.hot ? 'url(#oop-arrow-hot)' : 'url(#oop-arrow)';
+        const elbow = Boolean(item.elbow && item.x2 > item.x1 + 24);
+        const midX = (item.x1 + item.x2) / 2;
+        const labelX = elbow ? (midX + item.x2) / 2 : (item.x1 + item.x2) / 2;
+        const labelY = elbow ? item.y2 - 14 : (item.y1 + item.y2) / 2 - 8;
+        const labelW = item.label ? item.label.length * 16 + 10 : 0;
+        return (
+          <g key={item.id} id={item.id} opacity={item.show ? 1 : 0}>
+            {elbow ? (
+              <path
+                d={`M ${item.x1} ${item.y1} L ${midX} ${item.y1} L ${midX} ${item.y2} L ${item.x2} ${item.y2}`}
+                fill="none"
+                stroke={color}
+                strokeWidth={item.hot ? 2.5 : 1.5}
+                strokeDasharray={item.dashed ? '6 4' : undefined}
+                markerEnd={marker}
+              />
+            ) : (
+              <line
+                x1={item.x1}
+                y1={item.y1}
+                x2={item.x2}
+                y2={item.y2}
+                stroke={color}
+                strokeWidth={item.hot ? 2.5 : 1.5}
+                strokeDasharray={item.dashed ? '6 4' : undefined}
+                markerEnd={marker}
+              />
+            )}
+            {item.label && (
+              <>
+                <rect x={labelX - labelW / 2} y={labelY - 16} width={labelW} height={22} rx={4} fill="#fff" />
+                <text x={labelX} y={labelY} textAnchor="middle" fontSize={16} fill="#1F2E28">
+                  {item.label}
+                </text>
+              </>
+            )}
+          </g>
+        );
+      })}
       {view.banner && (
         <text x="490" y={tall ? 440 : 400} textAnchor="middle" fontSize="22" fontWeight={700} fill="#0A5C4F">
           {view.banner}

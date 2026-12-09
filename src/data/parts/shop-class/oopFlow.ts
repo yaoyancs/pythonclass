@@ -1,3 +1,5 @@
+import { FINALE_OOP, finaleOopView } from './finaleOop';
+
 export type OopKind = 'builtin' | 'define' | 'attr' | 'init' | 'method' | 'self' | 'wrap';
 
 export interface OopStep {
@@ -41,6 +43,8 @@ export interface GEdge {
   hot?: boolean;
   show: boolean;
   label?: string;
+  /** 先横再竖再横，避免斜线穿过旁边的格子。 */
+  elbow?: boolean;
 }
 
 export interface OopView {
@@ -93,15 +97,24 @@ print(cat2.hunger)
 
 print(cat1.energy)`;
 
-const manualCode = `cat1 = Cat()
+const manualCode = `class Cat:
+    pass
+
+cat1 = Cat()
 cat1.name = "橘子"
 cat1.hunger = 80
 
 cat2 = Cat()
 cat2.name = "奶茶"
-cat2.hunger = 60`;
+cat2.hunger = 60
 
-const wishCode = `cat1 = Cat("橘子", 80)
+print(cat1.name, cat1.hunger)
+print(cat2.name, cat2.hunger)`;
+
+const wishCode = `class Cat:
+    pass
+
+cat1 = Cat("橘子", 80)
 cat2 = Cat("奶茶", 60)`;
 
 const initCode = `class Cat:
@@ -125,21 +138,6 @@ cat2 = Cat("奶茶", 60)
 
 cat1.eat()
 cat2.eat()`;
-
-const fnCode = `def eat(cat):
-    cat["hunger"] -= 20
-
-eat(cat1)`;
-
-const methodOnly = `class Cat:
-    def eat(self):
-        self.hunger -= 20
-
-cat1.eat()`;
-
-const objCode = `class Cat:
-    def eat(obj):
-        obj.hunger -= 20`;
 
 export const OOP_STEPS: Record<OopKind, OopStep[]> = {
   builtin: [
@@ -255,7 +253,7 @@ export const OOP_STEPS: Record<OopKind, OopStep[]> = {
       caption: '两个变量的类型相同，引用的对象不同。',
       script: '读三行结果。is 比较的是是不是同一个对象。',
       output: "<class '__main__.Cat'>\n<class '__main__.Cat'>\nFalse",
-      ask: 'cat1 和 cat2 的类型是否相同？它们是否引用同一个对象？每执行一次 Cat()，会发生什么？',
+      ask: 'cat1 和 cat2 是同一个对象吗？',
     },
     {
       code: defineCode,
@@ -307,15 +305,36 @@ export const OOP_STEPS: Record<OopKind, OopStep[]> = {
       script: '同时高亮代码、cat1 的箭头、hunger 这一行。实例 2 仍是 60。',
     },
     {
-      code: attrCode.split('\n').slice(0, 18).join('\n'),
-      focusLines: [17, 18],
+      code: `class Cat:
+    pass
+
+cat1 = Cat()
+cat2 = Cat()
+
+cat1.name = "橘子"
+cat1.hunger = 80
+cat2.name = "奶茶"
+cat2.hunger = 60
+
+cat1.hunger = 30
+
+print(cat1.hunger)
+print(cat2.hunger)`,
+      focusLines: [14, 15],
       caption: '再读一次：一只是 30，另一只仍是 60。',
-      script: '用输出确认两个实例互不影响。',
+      script: '用输出确认两个实例互不影响。前面的打印已经看过，这里只保留这一次读取。',
       output: '30\n60',
     },
     {
-      code: attrCode,
-      focus: 20,
+      code: `class Cat:
+    pass
+
+cat1 = Cat()
+cat1.name = "橘子"
+cat1.hunger = 30
+
+print(cat1.energy)`,
+      focus: 8,
       caption: '访问还没有的属性，会报 AttributeError。',
       script: '普通类可以临时加属性，但不能读取不存在的属性。问：每次都手写这些赋值，有没有更统一的办法？',
       output: "AttributeError: 'Cat' object has no attribute 'energy'",
@@ -326,19 +345,22 @@ export const OOP_STEPS: Record<OopKind, OopStep[]> = {
     {
       code: manualCode,
       caption: '现在每次都要先创建，再逐个赋值。',
-      script: '把重复摆出来，先别给 __init__。',
+      script: '把重复摆出来，先别给 __init__。空类能创建实例，属性要事后逐条写上。',
+      output: '橘子 80\n奶茶 60',
     },
     {
       code: manualCode,
-      focusLines: [2, 3, 6, 7],
-      caption: '画出来的四行，是在重复做同一件事。',
+      focusLines: [5, 6, 9, 10],
+      caption: '四行赋值都是在给新实例写初始值。',
       script: '联系函数：重复的操作可以收成函数。这里要收成创建时自动做的初始化。',
+      output: '橘子 80\n奶茶 60',
     },
     {
       code: wishCode,
-      focusLines: [1, 2],
-      caption: '希望创建时就把初始数据传进去。',
-      script: '这是目标写法。下一拍再给出能实现它的方法。',
+      focusLines: [4, 5],
+      caption: '创建时希望直接传入名字和饥饿值。',
+      script: '这是目标写法。运行会得到 TypeError。下一拍再给出能实现它的 __init__。',
+      output: 'TypeError: Cat() takes no arguments',
     },
     {
       code: initCode.split('\n').slice(0, 4).join('\n'),
@@ -414,50 +436,50 @@ export const OOP_STEPS: Record<OopKind, OopStep[]> = {
       script: '不要在每只猫里面再画一份 eat 的代码。',
     },
     {
-      code: methodCode.split('\n').slice(0, 10).join('\n'),
-      focus: 10,
+      code: methodCode.split('\n').slice(0, 9).join('\n'),
+      focus: 9,
       caption: 'cat1 是初始化之后的橘子，hunger 为 80。',
-      script: '创建过程上一页已经走过，这里直接看到结果。',
+      script: '创建过程上一页已经走过，这里直接看到结果。先不要放出第二只猫。',
     },
     {
-      code: methodCode.split('\n').slice(0, 11).join('\n'),
-      focus: 11,
+      code: methodCode.split('\n').slice(0, 10).join('\n'),
+      focus: 10,
       caption: 'cat2 是奶茶，hunger 为 60。',
       script: '两只猫，一份 eat。',
     },
     {
-      code: methodCode.split('\n').slice(0, 13).join('\n'),
-      focus: 13,
+      code: methodCode.split('\n').slice(0, 12).join('\n'),
+      focus: 12,
       caption: '调用 cat1.eat()。',
-      script: '先高亮调用，再沿箭头找到实例。',
+      script: '先高亮调用，再沿箭头找到实例。这一步还没有调用 cat2.eat()。',
     },
     {
-      code: methodCode.split('\n').slice(0, 13).join('\n'),
-      focusLines: [6, 13],
+      code: methodCode.split('\n').slice(0, 12).join('\n'),
+      focusLines: [6, 12],
       caption: '从这只猫找到类里定义的 eat。',
       script: '方法在类上，数据在实例上。',
     },
     {
-      code: methodCode.split('\n').slice(0, 13).join('\n'),
+      code: methodCode.split('\n').slice(0, 12).join('\n'),
       focus: 7,
       caption: '进入 eat。这次 self 就是 cat1 指着的那只猫。',
       script: '栈帧里只有这次调用的 self。',
     },
     {
-      code: methodCode.split('\n').slice(0, 13).join('\n'),
+      code: methodCode.split('\n').slice(0, 12).join('\n'),
       focus: 7,
       caption: 'self.hunger -= 20，橘子的饥饿值从 80 变成 60。',
       script: '奶茶不要动。',
     },
     {
-      code: methodCode.split('\n').slice(0, 13).join('\n'),
-      focus: 13,
+      code: methodCode.split('\n').slice(0, 12).join('\n'),
+      focus: 12,
       caption: '调用结束，栈帧消失。属性留在实例上。',
       script: '方法调用结束，self 这个形参也不再存在。',
     },
     {
       code: methodCode,
-      focus: 14,
+      focus: 13,
       caption: 'cat2.eat() 用的还是同一个 eat。self 换成奶茶。',
       script: '饥饿值从 60 变成 40。橘子保持 60。',
     },
@@ -465,39 +487,90 @@ export const OOP_STEPS: Record<OopKind, OopStep[]> = {
       code: methodCode,
       caption: '同一个方法，每次调用绑定不同的实例。',
       script: '留下三个问题，下一页专门讲 self。',
-      ask: '为什么类里定义的函数可以用对象来调用？为什么定义时写了 self，调用时却不用传？同一个方法怎么知道该改哪一只猫？',
+      ask: '调用 cat1.eat() 时，self 指向谁？',
     },
   ],
   self: [
     {
-      code: fnCode,
-      focusLines: [1, 4],
+      code: `cat1 = {"name": "橘子", "hunger": 80}
+
+def eat(cat):
+    cat["hunger"] -= 20
+
+eat(cat1)
+print(cat1["hunger"])`,
+      focusLines: [3, 6],
       caption: '普通函数要自己传入要改的那只猫。',
       script: '左边用字典。形参 cat 决定改哪一份数据。',
+      output: '60',
     },
     {
-      code: methodOnly,
-      focusLines: [2, 5],
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(self):
+        self.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+cat1.eat()
+print(cat1.hunger)`,
+      focusLines: [6, 10],
       caption: '实例方法把这件事放在点号前面。',
       script: '对照：形参 cat 对 self，实参 cat1 对点号前的 cat1。两边都要确定操作哪个对象。不要把字典和 Cat 实例混在一个例子里。',
+      output: '60',
     },
     {
-      code: 'cat1.eat()',
-      focus: 1,
-      caption: '从这一次调用看：点号前面是 cat1。',
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(self):
+        self.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+cat1.eat()
+print(cat1.hunger)`,
+      focus: 10,
+      caption: '点号前面的对象，就是这次要操作的实例。',
       script: '下一拍把 cat1 移到参数位置。说明这是帮助理解的等价形式，不是解释器在替换源代码。',
+      output: '60',
     },
     {
-      code: 'Cat.eat(cat1)',
-      focus: 1,
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(self):
+        self.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+Cat.eat(cat1)
+print(cat1.hunger)`,
+      focus: 10,
       caption: '对这个普通实例方法，cat1.eat() 等价于 Cat.eat(cat1)。',
       script: '实参 cat1 准备绑定给形参 self。',
+      output: '60',
     },
     {
-      code: methodOnly,
-      focus: 2,
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(self):
+        self.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+Cat.eat(cat1)
+print(cat1.hunger)`,
+      focus: 6,
       caption: '实参 cat1 绑定到形参 self，然后再执行方法体。',
       script: 'self 是形参，不是实例里的永久属性。',
+      output: '60',
     },
     {
       code: `class Cat:
@@ -510,19 +583,44 @@ export const OOP_STEPS: Record<OopKind, OopStep[]> = {
 
 cat1 = Cat("橘子", 80)
 cat2 = Cat("奶茶", 60)`,
-      caption: '点不同的调用，看 self 指向哪一只猫。',
+      caption: 'self 指向这次点号前面的那只猫。',
       script: '独立演示每次回到 80 和 60。连续调用则保留刚才减过的结果。方法定义始终只有一份。',
     },
     {
-      code: objCode,
-      focus: 2,
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(obj):
+        obj.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+cat1.eat()
+print(cat1.hunger)`,
+      focus: 6,
       caption: '第一个形参写成 obj 也能运行。self 不是关键字。',
       script: '规范仍然使用 self。这里只证明它是普通形参名。',
+      output: '60',
     },
     {
-      code: methodOnly,
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(self):
+        self.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+cat2 = Cat("奶茶", 60)
+cat1.eat()
+cat2.eat()
+print(cat1.hunger, cat2.hunger)`,
+      focusLines: [11, 12],
       caption: 'self 是形参，引用这一次调用绑定的实例。',
       script: '收束：方法定义在类中，数据在各自的实例中。不同调用可以让 self 指向不同实例。self.hunger 是当前实例的属性。',
+      output: '60 40',
     },
   ],
   wrap: [
@@ -532,23 +630,36 @@ cat2 = Cat("奶茶", 60)`,
       script: '用一张图把前面的内容合上。不要再讲新语法。',
     },
     {
-      code: methodCode.split('\n').slice(0, 11).join('\n'),
-      focusLines: [10, 11],
+      code: methodCode.split('\n').slice(0, 10).join('\n'),
+      focusLines: [9, 10],
       caption: '两次调用，得到两个实例。变量分别引用它们。',
       script: '类不包含实例。变量也不写在实例里面。',
     },
     {
-      code: methodCode,
-      focus: 13,
+      code: methodCode.split('\n').slice(0, 12).join('\n'),
+      focus: 12,
       caption: '调用方法时，才把其中一只猫绑到这次调用上。',
-      script: '可以再走一遍：创建、初始化、调用 eat，让饥饿值变化。',
+      script: '可以再走一遍：创建、初始化、调用 eat，让饥饿值变化。这一步只调用了 cat1.eat()。',
     },
     {
-      code: methodCode,
-      focus: 7,
-      caption: '橘子吃过之后，只有它的 hunger 变成 60。',
+      code: `class Cat:
+    def __init__(self, name, hunger):
+        self.name = name
+        self.hunger = hunger
+
+    def eat(self):
+        self.hunger -= 20
+
+cat1 = Cat("橘子", 80)
+cat2 = Cat("奶茶", 60)
+cat1.eat()
+print(cat1.hunger)
+print(cat2.hunger)`,
+      focusLines: [12, 13],
+      caption: '橘子吃过之后是 60，奶茶仍是 60。',
       script: '问学生下面几句，用图来答，不背定义。',
-      ask: '类和对象是什么关系？数据在哪？方法定义在哪？方法怎样找到要操作的对象？为什么多只猫共用一个方法，数据却不同？',
+      output: '60\n60',
+      ask: '方法只写了一份，为什么两只猫的 hunger 可以不同？',
     },
   ],
 };
@@ -593,8 +704,10 @@ export const line = (id: string, text: string, hot = false): GLine => ({ id, tex
 export function oopView(
   kind: OopKind,
   phase: number,
-  lab?: { hunger1: number; hunger2: number; who: 'cat1' | 'cat2' | null },
+  lab?: { hunger1: number; hunger2: number; who: 'cat1' | 'cat2' | null; initName?: string; initEnergy?: string },
 ): OopView {
+  const finale = finaleOopView(kind, phase, lab);
+  if (finale) return finale;
   if (kind === 'builtin') return builtinView(phase);
   if (kind === 'define') return defineView(phase);
   if (kind === 'attr') return attrView(phase);
@@ -823,7 +936,7 @@ function selfView(phase: number, lab?: { hunger1: number; hunger2: number; who: 
       boxes: [
         box('fn', 24, 40, 250, 90, 'def eat(cat)', [line('body', 'cat["hunger"] -= 20')], true, true),
         box('call', 24, 170, 180, 56, '调用', [line('c', 'eat(cat1)', true)], true, true),
-        box('dict', 360, 40, 240, 110, '字典 cat1', [line('n', 'name: "橘子"'), line('h', 'hunger: 80')], true),
+        box('dict', 360, 40, 240, 110, '字典 cat1', [line('n', 'name: "橘子"'), line('h', 'hunger: 60')], true),
       ],
       edges: [edge('p', 200, 198, 360, 100, true, false, true, '实参 cat1 → 形参 cat')],
     };
@@ -833,7 +946,7 @@ function selfView(phase: number, lab?: { hunger1: number; hunger2: number; who: 
       boxes: [
         box('fn', 24, 24, 250, 90, 'def eat(self)', [line('body', 'self.hunger -= 20')], true, true),
         box('call', 24, 150, 200, 56, '调用', [line('c', 'cat1.eat()', true)], true, true),
-        box('inst', 360, 24, 240, 110, 'Cat 实例 cat1', [line('n', 'name: "橘子"'), line('h', 'hunger: 80')], true),
+        box('inst', 360, 24, 240, 110, 'Cat 实例 cat1', [line('n', 'name: "橘子"'), line('h', 'hunger: 60')], true),
       ],
       edges: [edge('p', 220, 178, 360, 80, true, false, true, '点号前的 cat1 → self')],
     };
@@ -940,4 +1053,8 @@ function wrapView(phase: number): OopView {
       edge('s', 360, 320, 250, 280, eating && !done, false, true),
     ],
   };
+}
+
+for (const [key, steps] of Object.entries(FINALE_OOP)) {
+  if (steps) OOP_STEPS[key as OopKind] = steps;
 }

@@ -563,6 +563,11 @@ export interface SyntaxMapContent {
   branches: { title: string; code?: string; notes?: string[] }[];
 }
 
+/** 第 10 讲：按知识关系展开的回顾，不是按讲次目录。 */
+export interface ReviewMapContent {
+  mode: 'panorama' | 'types' | 'control' | 'objects' | 'organize' | 'functions' | 'solve';
+}
+
 /** 第 10 页：整数精确存放，浮点数拆成符号、指数、尾数 */
 export interface IntFloatContent {
   intNote: string;
@@ -826,6 +831,8 @@ export interface SceneContent {
   voteOptions?: string[];
   checklist?: string[];
   flowDiagram?: string[];
+  /** 三种 import 的名称绑定切换，不伪造多文件运行结果。 */
+  importSwitch?: boolean;
   exitTicket?: string;
   preview?: string;
   promptQuote?: string;
@@ -893,6 +900,8 @@ export interface SceneContent {
   /** 第 7 讲收束：四种容器的读取、增加、删除 */
   containerMap?: TypeMapContent;
   syntaxMap?: SyntaxMapContent;
+  /** 第 10 讲：前九讲知识点脉络图 */
+  reviewMap?: ReviewMapContent;
   typeProbe?: TypeProbeContent;
   intFloat?: IntFloatContent;
   nameLink?: NameLinkContent;
@@ -926,9 +935,15 @@ export interface SceneContent {
   /** 第 9 讲：类与对象，导入之后的分步演示。 */
   oopFlow?: 'builtin' | 'define' | 'attr' | 'init' | 'method' | 'self' | 'wrap';
   /** 第 9 讲：类与对象课堂练习。阅读、纠错、独立编程。 */
-  oopDrill?: 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6' | 'ex7' | 'ex8' | 'ex9';
+  oopDrill?: 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6';
   /** 第 9 讲后半：类属性到模块之前的分步演示。值是 oop-next 页面 id。 */
   oopNext?: string;
+  /** 第 9 讲：self 的参数绑定。在 __init__ 之前讲。 */
+  selfBind?: 'conflict' | 'add' | 'call' | 'name' | 'why' | 'unify';
+  /** 第 9 讲：两只猫的吃、玩耍、查看。 */
+  petLive?: 'lab';
+  /** 第 9 讲：虚拟宠物项目。play 是可操作模拟，files 是三个阶段的文件树。 */
+  petGame?: 'play' | 'loop' | 'manage' | 'refactor' | 'files';
 }
 
 export interface VendGuideOption {
@@ -1080,9 +1095,13 @@ export interface LecturePartRef {
 
 /** 封面与课堂「课后作业」页共用 */
 export interface LectureHomework {
-  /** 如「第一次课后作业」 */
+  /** 如「第一次课后作业」。写入课堂作业页正文 */
   title: string;
   items: string[];
+  /** 封面作业链接文字。缺省为「本讲作业」 */
+  linkLabel?: string;
+  /** 封面作业打开的场景 id。缺省为课后作业页 */
+  sceneId?: string;
 }
 
 /** 某一学期开课表中的一讲 */
@@ -1126,4 +1145,6 @@ export interface Lesson {
   parts: CatalogItem[];
   sceneCount: number;
   scenes: Scene[];
+  /** 封面作业链指向的场景 id */
+  homeworkSceneId?: string;
 }

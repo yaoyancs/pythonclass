@@ -67,7 +67,7 @@ function ReadyLectureLink({
               to={lectureHomeworkPath(lecture.id)}
               className="text-error hover:underline underline-offset-4"
             >
-              本讲作业
+              {lecture.homeworkLinkLabel ?? '本讲作业'}
             </Link>
           </>
         )}

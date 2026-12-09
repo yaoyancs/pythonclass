@@ -17,14 +17,24 @@ export const scenes: DraftScene[] = NEXT_PAGES.map((page) => ({
   code: code(page.steps[0]?.code ?? ''),
 }));
 
-const ids = (part: string) => scenes.filter((scene) => NEXT_PAGES.find((page) => page.id === scene.id)?.part === part);
+function pick(ids: string[]): DraftScene[] {
+  return ids.map((id) => {
+    const scene = scenes.find((item) => item.id === id);
+    if (!scene) throw new Error(`Missing oop-next scene: ${id}`);
+    return scene;
+  });
+}
 
-export const nextAttr = ids('类属性与实例属性');
-export const nextRef = ids('对象引用、传参与复制');
-export const nextEnc = ids('封装与接口');
-export const nextCm = ids('类方法与静态方法');
-export const nextComp = ids('对象组合');
-export const nextInh = ids('继承与方法重写');
-export const nextPoly = ids('多态与鸭子类型');
-export const nextSp = ids('特殊方法');
-export const nextLab = ids('综合实践与总结');
+/** 最后一次课的课堂路径。其余页仍在 NEXT_PAGES，不进入本讲目录。 */
+export const nextAttr = pick(['nx-shared', 'nx-classattr', 'nx-count', 'nx-shadow']);
+export const nextRef = pick(['nx-two', 'nx-alias', 'nx-arg', 'nx-box', 'nx-rebind', 'nx-is']);
+export const nextEnc = pick(['nx-badstate', 'nx-eatmethod', 'nx-encap']);
+export const nextCm = pick(['nx-choose']);
+export const nextComp = pick(['nx-dot', 'nx-adopt', 'nx-feedall']);
+export const nextInh = pick(['nx-dup', 'nx-inherit', 'nx-override', 'nx-super']);
+export const nextPoly = pick(['nx-iftype', 'nx-onecall', 'nx-duck', 'nx-oopsum']);
+export const nextSp = pick(['nx-print', 'nx-str', 'nx-dunder']);
+export const nextLab = pick(['nx-need', 'nx-pets', 'nx-playerimpl', 'nx-lab', 'nx-map']);
+export const nextCap = pick(['nx-cap']);
+export const nextOptMethod = pick(['nx-classmethod', 'nx-static', 'nx-toys', 'nx-single', 'nx-double']);
+export const nextOptMore = pick(['nx-isorhas', 'nx-copy', ...nextComp.map((scene) => scene.id), ...nextSp.map((scene) => scene.id)]);

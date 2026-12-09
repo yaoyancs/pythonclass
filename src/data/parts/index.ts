@@ -88,19 +88,26 @@ import {
   classWhy,
   scenes as shopClass,
 } from "./shop-class/scenes";
-import { scenes as modImport } from "./mod-import/scenes";
+import { classScenes as modImport } from "./mod-import/scenes";
+import { scenes as modLib } from "./mod-lib/scenes";
 import { scenes as oopProject } from "./oop-project/scenes";
 import {
   nextAttr,
+  nextCap,
   nextCm,
   nextComp,
   nextEnc,
   nextInh,
   nextLab,
+  nextOptMethod,
+  nextOptMore,
   nextPoly,
   nextRef,
   nextSp,
 } from "./oop-next/scenes";
+import { scenes as selfBind } from "./self-bind/scenes";
+import { scenes as petLive } from "./pet-live/scenes";
+import { scenes as petGame } from "./pet-game/scenes";
 import { scenes as classClose } from "./class-close/scenes";
 import { scenes as modCase } from "./mod-case/scenes";
 import { scenes as fileWhy } from "./file-why/scenes";
@@ -115,6 +122,7 @@ import { scenes as llmParse } from "./llm-parse/scenes";
 import { scenes as llmCheck } from "./llm-check/scenes";
 import { scenes as llmPipeline } from "./llm-pipeline/scenes";
 import { scenes as llmClose } from "./llm-close/scenes";
+import { reviewAtlas } from "./review-map/scenes";
 
 /** 全课知识块仓库：开课表通过 ref 引用 */
 export const PARTS: Record<string, ContentPart> = {
@@ -204,6 +212,34 @@ export const PARTS: Record<string, ContentPart> = {
   "class-define": { id: "class-define", scenes: classDefine },
   "class-init": { id: "class-init", scenes: classInit },
   "class-method": { id: "class-method", scenes: classMethod },
+  "class-make": {
+    id: "class-make",
+    scenes: [...classBuiltin, ...classDefine.filter((scene) => scene.id !== "oop-attr")],
+  },
+  "class-open": {
+    id: "class-open",
+    scenes: [...classWhy, ...classBuiltin, ...classDefine.filter((scene) => scene.id !== "oop-attr")],
+  },
+  "class-boot": {
+    id: "class-boot",
+    scenes: [...classDefine.filter((scene) => scene.id === "oop-attr"), ...classInit],
+  },
+  "class-act": {
+    id: "class-act",
+    scenes: [
+      ...classMethod.filter((scene) => scene.id === "oop-method"),
+      ...petLive,
+      ...classMethod.filter((scene) => scene.id === "oop-ex3"),
+    ],
+  },
+  "class-opt": {
+    id: "class-opt",
+    scenes: [
+      ...classMethod.filter((scene) => scene.id === "oop-self" || scene.id === "oop-ex5"),
+      ...classPractice,
+    ],
+  },
+  "self-bind": { id: "self-bind", scenes: selfBind },
   "class-practice": { id: "class-practice", scenes: classPractice },
   "oop-attr": { id: "oop-attr", scenes: nextAttr },
   "oop-ref": { id: "oop-ref", scenes: nextRef },
@@ -212,9 +248,15 @@ export const PARTS: Record<string, ContentPart> = {
   "oop-comp": { id: "oop-comp", scenes: nextComp },
   "oop-inh": { id: "oop-inh", scenes: nextInh },
   "oop-poly": { id: "oop-poly", scenes: nextPoly },
+  "oop-idea": { id: "oop-idea", scenes: [...nextEnc, ...nextInh, ...nextPoly] },
+  "pet-game": { id: "pet-game", scenes: petGame },
   "oop-sp": { id: "oop-sp", scenes: nextSp },
   "oop-lab": { id: "oop-lab", scenes: nextLab },
+  "oop-cap": { id: "oop-cap", scenes: nextCap },
+  "oop-opt-method": { id: "oop-opt-method", scenes: nextOptMethod },
+  "oop-opt-more": { id: "oop-opt-more", scenes: nextOptMore },
   "mod-import": { id: "mod-import", scenes: modImport },
+  "mod-lib": { id: "mod-lib", scenes: modLib },
   "oop-project": { id: "oop-project", scenes: oopProject },
   "mod-case": { id: "mod-case", scenes: modCase },
   "class-close": { id: "class-close", scenes: classClose },
@@ -230,6 +272,7 @@ export const PARTS: Record<string, ContentPart> = {
   "llm-check": { id: "llm-check", scenes: llmCheck },
   "llm-pipeline": { id: "llm-pipeline", scenes: llmPipeline },
   "llm-close": { id: "llm-close", scenes: llmClose },
+  "review-atlas": { id: "review-atlas", scenes: reviewAtlas },
 };
 
 export function getPart(ref: string): ContentPart {

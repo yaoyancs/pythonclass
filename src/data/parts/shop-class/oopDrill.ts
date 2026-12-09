@@ -1,7 +1,7 @@
 import type { OopView } from './oopFlow';
 import { box, edge, line } from './oopFlow';
 
-export type OopDrillId = 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6' | 'ex7' | 'ex8' | 'ex9';
+export type OopDrillId = 'ex1' | 'ex2' | 'ex3' | 'ex4' | 'ex5' | 'ex6';
 
 export type DrillKind = 'read' | 'fix' | 'lab';
 
@@ -20,9 +20,6 @@ export const DRILL_KIND: Record<OopDrillId, DrillKind> = {
   ex4: 'fix',
   ex5: 'fix',
   ex6: 'lab',
-  ex7: 'lab',
-  ex8: 'lab',
-  ex9: 'lab',
 };
 
 export const PHONE_CODE = `class Phone:

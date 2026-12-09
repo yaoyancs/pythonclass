@@ -1,4 +1,5 @@
-import { box, edge, line, type OopStep, type OopView } from '../shop-class/oopFlow';
+import { box, edge, line, type GBox, type OopStep, type OopView } from '../shop-class/oopFlow';
+import { EXTRA_FINALE_PAGES, FINALE_BY_ID } from './finalePages';
 
 export interface NextFrame {
   boxes: {
@@ -17,7 +18,7 @@ export interface NextPage {
   id: string;
   title: string;
   part: string;
-  mode?: 'property' | 'lab';
+  mode?: 'property' | 'lab' | 'spawn' | 'guard' | 'trio';
   steps: OopStep[];
   frames: NextFrame[];
 }
@@ -32,7 +33,7 @@ const step = (
 export const NEXT_PAGES: NextPage[] = [
   {
     id: 'nx-shared',
-    title: '所有宠物遵循共同规则',
+    title: '同一条上限写了两遍',
     part: '类属性与实例属性',
     steps: [
       step(
@@ -85,7 +86,7 @@ print(cat1.max_hunger, cat2.max_hunger)`,
   },
   {
     id: 'nx-classattr',
-    title: '引出类属性',
+    title: '类属性',
     part: '类属性与实例属性',
     steps: [
       step(
@@ -126,7 +127,7 @@ cat2 = Cat("奶茶")`,
           { id: 'c1', title: '实例 cat1', lines: ['name = "橘子"', 'hunger = 80'] },
           { id: 'c2', title: '实例 cat2', lines: ['name = "奶茶"', 'hunger = 80'] },
         ],
-        banner: '这是设计上的集中，不是自动搬家',
+        banner: '上限只写在类上',
       },
     ],
   },
@@ -197,22 +198,46 @@ print(cat2.max_hunger)`,
     part: '类属性与实例属性',
     steps: [
       step(
-        `cat1.max_hunger`,
+        `class Cat:
+    max_hunger = 100
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+cat1 = Cat("橘子")
+print(cat1.max_hunger)`,
         '从这一次读取开始。',
         '只看 cat1.max_hunger。先别说答案，按“先实例、再类”往下走。',
-        { focus: 1 },
+        { focus: 9 },
       ),
       step(
-        `cat1.max_hunger`,
+        `class Cat:
+    max_hunger = 100
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+cat1 = Cat("橘子")
+print(cat1.max_hunger)`,
         '实例里没有 max_hunger。',
         '高亮实例。学生应看到只有 name 和 hunger。查找还没结束。',
-        { focus: 1 },
+        { focus: 9 },
       ),
       step(
-        `cat1.max_hunger`,
+        `class Cat:
+    max_hunger = 100
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+cat1 = Cat("橘子")
+print(cat1.max_hunger)`,
         '再到所属的类，找到并返回 100。',
         '这是属性查找，不是把类属性复制进实例。所以两只猫读到的是同一处。',
-        { focus: 1, output: '100' },
+        { focus: 9, output: '100' },
       ),
     ],
     frames: [
@@ -340,7 +365,7 @@ print(Cat.max_hunger)`,
           { id: 'c1', title: '实例 cat1', lines: ['？'] , hot: true },
           { id: 'c2', title: '实例 cat2', lines: ['（没有这项）'] },
         ],
-        banner: '先预测，再执行',
+        banner: '赋值之前，三处分别读到多少？',
       },
       {
         boxes: [
@@ -410,7 +435,7 @@ print(Cat.max_hunger)`,
   },
   {
     id: 'nx-count',
-    title: '类属性的应用',
+    title: '用类属性计数',
     part: '类属性与实例属性',
     steps: [
       step(
@@ -510,8 +535,8 @@ print(cat2.toys)`,
         ],
         edges: [
           { from: 'cls', to: 'lst', hot: true },
-          { from: 'c1', to: 'lst', label: '查找后共享' },
-          { from: 'c2', to: 'lst', label: '查找后共享' },
+          { from: 'c1', to: 'lst', label: '共享' },
+          { from: 'c2', to: 'lst', label: '共享' },
         ],
       },
       {
@@ -804,7 +829,7 @@ print(cat4.toys)`,
           { from: 'o3', to: 'l1', label: '仍是这个列表' },
           { from: 'o4', to: 'l4', label: '新列表' },
         ],
-        banner: '深复制在这里复制了这只猫和它的列表，不是“世界上所有对象”',
+        banner: '深复制得到新的猫，和新的玩具列表',
       },
     ],
   },
@@ -828,7 +853,7 @@ d = copy.deepcopy(a)
 b.name = "奶茶"
 c.toys.append("鱼")
 d.toys = ["逗猫棒"]`,
-        '先预测，先不要运行。',
+        '先预测 a.name、a.toys、c is a、d.toys。',
         '问四件事：a.name 是什么？a.toys 里有什么？c 是不是 a？d.toys 改成新列表后，a 的列表变不变？给学生时间，再进入下一步。',
         { ask: 'a.name、a.toys、c is a、d.toys' },
       ),
@@ -859,9 +884,9 @@ print(d.toys)`,
     frames: [
       {
         boxes: [
-          { id: 'q', title: '先写在纸上', lines: ['a.name = ?', 'a.toys = ?', 'c is a = ?', 'd.toys = ?'] },
+          { id: 'q', title: '预测', lines: ['a.name = ?', 'a.toys = ?', 'c is a = ?', 'd.toys = ?'] },
         ],
-        banner: '思考阶段',
+        banner: '先填这四项',
       },
       {
         boxes: [
@@ -938,14 +963,24 @@ print(cat.hunger)`,
   },
   {
     id: 'nx-encap',
-    title: '认识封装',
+    title: '封装',
     part: '封装与接口',
     steps: [
       step(
-        `cat.eat(20)`,
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+    def eat(self, amount):
+        self.hunger = max(0, self.hunger - amount)
+
+cat = Cat("橘子")
+cat.eat(20)
+print(cat.hunger)`,
         '外部只调用吃，不自己拼饥饿公式。',
         '画三层：外部调用、对外接口、内部状态。封装是把数据和行为放在一起，并约定外面该用什么。它不是“把代码放进 class 就结束了”。',
-        { focus: 1 },
+        { focus: 10, output: '60' },
       ),
     ],
     frames: [
@@ -1021,7 +1056,7 @@ print(vars(cat))`,
   },
   {
     id: 'nx-getter',
-    title: '传统 getter 和 setter',
+    title: 'getter 与 setter',
     part: '封装与接口',
     steps: [
       step(
@@ -1056,7 +1091,7 @@ print(cat.get_hunger())`,
   },
   {
     id: 'nx-property',
-    title: 'property 属性机制',
+    title: '用 property 检查赋值',
     part: '封装与接口',
     mode: 'property',
     steps: [
@@ -1095,7 +1130,7 @@ print(cat.hunger)`,
   },
   {
     id: 'nx-encsum',
-    title: '封装总结与练习',
+    title: '三种写法怎么选',
     part: '封装与接口',
     steps: [
       step(
@@ -1240,7 +1275,7 @@ print(Cat.get_count())`,
   },
   {
     id: 'nx-fromstr',
-    title: '类方法的典型应用',
+    title: '从字符串创建对象',
     part: '类方法与静态方法',
     steps: [
       step(
@@ -1299,6 +1334,7 @@ print(Cat.valid_hunger(-1))`,
           { id: 'f', title: 'valid_hunger', lines: ['只有 value'], hot: true },
           { id: 'no', title: '不会绑定', lines: ['没有 self', '没有 cls'] },
         ],
+        edges: [{ from: 'f', to: 'no', dashed: true, label: '不自动传入' }],
       },
     ],
   },
@@ -1432,8 +1468,8 @@ print(player.pets[0].name)`,
           { id: 'b', title: '奶茶', lines: ['Cat'] },
         ],
         edges: [
-          { from: 'p', to: 'a', hot: true },
-          { from: 'p', to: 'b' },
+          { from: 'p', to: 'a', hot: true, label: '[0]' },
+          { from: 'p', to: 'b', label: '[1]' },
         ],
       },
     ],
@@ -1482,21 +1518,36 @@ print([pet.hunger for pet in player.pets])`,
           { id: 'b', title: '奶茶.eat', lines: ['hunger 80→60'] },
         ],
         edges: [
-          { from: 'p', to: 'a', hot: true },
-          { from: 'p', to: 'b' },
+          { from: 'p', to: 'a', hot: true, label: 'eat' },
+          { from: 'p', to: 'b', label: 'eat' },
         ],
       },
     ],
   },
   {
     id: 'nx-compose',
-    title: '认识对象组合',
+    title: '对象组合',
     part: '对象组合',
     steps: [
       step(
-        `player.pets[0].eat()`,
+        `class Cat:
+    def __init__(self, name):
+        self.hunger = 80
+
+    def eat(self):
+        self.hunger -= 20
+
+class Player:
+    def __init__(self):
+        self.pets = []
+
+player = Player()
+player.pets.append(Cat("橘子"))
+player.pets[0].eat()
+print(player.pets[0].hunger)`,
         '复杂系统来自对象引用和互相调用。',
         '这里的“组合”是广义的：一个对象的属性引用另一个对象，并由方法协作。不必把每条箭头都叫成 UML 里严格的组合。下一模块才会遇到“猫是一种宠物”。',
+        { focus: 14, output: '60' },
       ),
     ],
     frames: [
@@ -1674,13 +1725,68 @@ print(cat.energy)`,
     title: '继承中的方法查找',
     part: '继承与方法重写',
     steps: [
-      step(`cat.sleep()`, '从实例出发。', '当前实例是橘子。方法不存放在实例里。', { focus: 1 }),
-      step(`cat.sleep()`, 'Cat 中没有 sleep。', '子类没有这份定义，继续往父类。不是失败。', { focus: 1 }),
       step(
-        `cat.sleep()`,
+        `class Pet:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        self.energy = 60
+
+    def sleep(self):
+        self.energy = min(100, self.energy + 30)
+
+class Cat(Pet):
+    def play(self):
+        self.energy = max(0, self.energy - 10)
+
+cat = Cat("橘子")
+cat.sleep()
+print(cat.energy)`,
+        '从实例出发。',
+        '当前实例是橘子。方法不存放在实例里。',
+        { focus: 15 },
+      ),
+      step(
+        `class Pet:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        self.energy = 60
+
+    def sleep(self):
+        self.energy = min(100, self.energy + 30)
+
+class Cat(Pet):
+    def play(self):
+        self.energy = max(0, self.energy - 10)
+
+cat = Cat("橘子")
+cat.sleep()
+print(cat.energy)`,
+        'Cat 中没有 sleep。',
+        '子类没有这份定义，继续往父类。不是失败。',
+        { focus: 15 },
+      ),
+      step(
+        `class Pet:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        self.energy = 60
+
+    def sleep(self):
+        self.energy = min(100, self.energy + 30)
+
+class Cat(Pet):
+    def play(self):
+        self.energy = max(0, self.energy - 10)
+
+cat = Cat("橘子")
+cat.sleep()
+print(cat.energy)`,
         '在 Pet 找到 sleep，并把这只猫绑成 self。',
         '强调没有发生复制。以后改 Pet.sleep，猫调用到的就是改过的那一个方法。self 仍是这只猫，所以能量写在猫的实例上。',
-        { focus: 1 },
+        { focus: 15, output: '90' },
       ),
     ],
     frames: [
@@ -1730,7 +1836,7 @@ print(cat.energy)`,
           { id: 'c', title: '猫的规则', lines: ['hunger - 20'] },
           { id: 'd', title: '狗的规则', lines: ['hunger - 30'], hot: true },
         ],
-        banner: '接口想保持 eat()',
+        banner: '调用都写成 eat()',
       },
     ],
   },
@@ -1792,10 +1898,10 @@ class Dog(Pet):
 
 dog = Dog("旺财", "柯基")
 print(dog.breed)
-print(dog.name)`,
-        '先预测 dog.name。',
-        '子类一旦自己写了 __init__，创建对象时调用的就是这一份，父类的 __init__ 不会额外自动再跑。所以 breed 有，name 没有，下一句是 AttributeError。',
-        { ask: 'dog.name 能读到吗？' },
+print(hasattr(dog, "name"))`,
+        'breed 有，name 没有。',
+        '子类一旦自己写了 __init__，创建对象时调用的就是这一份，父类的 __init__ 不会额外自动再跑。hasattr 为 False。若改成 print(dog.name)，就是 AttributeError。',
+        { output: '柯基\nFalse', ask: 'dog.name 能读到吗？' },
       ),
     ],
     frames: [
@@ -1831,13 +1937,21 @@ print(dog.name, dog.breed, dog.hunger)`,
         { output: '旺财 柯基 80' },
       ),
       step(
-        `class Dog(Pet):
+        `class Pet:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+class Dog(Pet):
     def __init__(self, name, breed):
         super().__init__(name)
-        self.breed = breed`,
+        self.breed = breed
+
+dog = Dog("旺财", "柯基")
+print(dog.name, dog.breed, dog.hunger)`,
         '调用栈：Dog.__init__ → Pet.__init__ → 回到 Dog.__init__。',
         '不要理解成创建了两只动物。Pet.__init__ 没有做 Dog(...)。它只是函数，操作传入的那个 self。',
-        { focus: 3 },
+        { focus: 8, output: '旺财 柯基 80' },
       ),
     ],
     frames: [
@@ -1888,14 +2002,23 @@ print(dog.name, dog.breed, dog.hunger)`,
     part: '多态与鸭子类型',
     steps: [
       step(
-        `pets = [
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+pets = [
     Cat("橘子"),
     Dog("旺财"),
     Cat("奶茶"),
-]`,
+]
+print([type(pet).__name__ for pet in pets])`,
         '一个列表里有猫也有狗。',
         '需求是一键喂食。学生会想写 if。先把列表关系看清：三项都是宠物实例，类型并不相同。',
-        { focusLines: [1, 2, 3, 4] },
+        { focusLines: [10, 11, 12, 13], output: "['Cat', 'Dog', 'Cat']" },
       ),
     ],
     frames: [
@@ -1934,8 +2057,13 @@ print(dog.name, dog.breed, dog.hunger)`,
     frames: [
       {
         boxes: [
-          { id: 'a', title: 'Cat 分支', lines: ['pet.eat()'], hot: true },
-          { id: 'b', title: 'Dog 分支', lines: ['pet.eat()'], hot: true },
+          { id: 'a', title: 'Cat 分支', lines: ['if type is Cat'], hot: true },
+          { id: 'b', title: 'Dog 分支', lines: ['elif type is Dog'], hot: true },
+          { id: 'call', title: '实际执行', lines: ['pet.eat()'], hot: true },
+        ],
+        edges: [
+          { from: 'a', to: 'call', hot: true, label: '同一句' },
+          { from: 'b', to: 'call', label: '同一句' },
         ],
         banner: '判断了类型，调用却相同',
       },
@@ -1978,7 +2106,10 @@ print([pet.hunger for pet in pets])`,
           { id: 'cat', title: '当前是猫', lines: ['Pet.eat', '-20'] },
           { id: 'dog', title: '下一只是狗', lines: ['Dog.eat', '-30'], hot: true },
         ],
-        edges: [{ from: 'call', to: 'dog', hot: true, label: '按当前对象查找' }],
+        edges: [
+          { from: 'call', to: 'cat', label: '猫' },
+          { from: 'call', to: 'dog', hot: true, label: '狗，当前' },
+        ],
       },
     ],
   },
@@ -1988,7 +2119,22 @@ print([pet.hunger for pet in pets])`,
     part: '多态与鸭子类型',
     steps: [
       step(
-        `class Rabbit(Pet):
+        `class Pet:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+    def eat(self):
+        self.hunger -= 20
+
+class Cat(Pet):
+    pass
+
+class Dog(Pet):
+    def eat(self):
+        self.hunger -= 30
+
+class Rabbit(Pet):
     def eat(self):
         self.hunger -= 10
 
@@ -1996,9 +2142,12 @@ def feed_all(pets):
     for pet in pets:
         pet.eat()
 
-feed_all([Cat("橘子"), Dog("旺财"), Rabbit("雪球")])`,
+pets = [Cat("橘子"), Dog("旺财"), Rabbit("雪球")]
+feed_all(pets)
+print([pet.hunger for pet in pets])`,
         '增加兔子，喂食函数一个字都不用改。',
         '前提是兔子也提供 eat，并且语义是“进食、降低饥饿”。如果兔子的 eat 表示别的事，调用仍能跑，但系统的意思就错了。',
+        { focusLines: [16, 17], output: '[60, 50, 70]' },
       ),
     ],
     frames: [
@@ -2043,10 +2192,10 @@ notify(AppNotifier(), "该喂食了")`,
           { id: 'a', title: '应用', lines: ['send'] },
         ],
         edges: [
-          { from: 'n', to: 'e' },
-          { from: 'n', to: 'a', hot: true },
+          { from: 'n', to: 'e', label: 'send' },
+          { from: 'n', to: 'a', hot: true, label: 'send' },
         ],
-        banner: '看方法是否符合预期，不先问父类',
+        banner: '调用 send，不要求同一个父类',
       },
     ],
   },
@@ -2131,7 +2280,7 @@ print(cat)`,
           { id: 'p', title: 'print', lines: ['需要字符串'], hot: true },
           { id: 's', title: '__str__', lines: ['返回说明文字'], hot: true },
         ],
-        edges: [{ from: 'p', to: 's', hot: true }],
+        edges: [{ from: 'p', to: 's', hot: true, label: '调用' }],
       },
     ],
   },
@@ -2280,36 +2429,31 @@ print(v)`,
   },
   {
     id: 'nx-dunder',
-    title: '特殊方法知识体系',
+    title: '这几处内置写法',
     part: '特殊方法',
     steps: [
       step(
-        `# __init__ 初始化
-# __str__ 给 print 的字符串
-# __repr__ 给开发者看的表示
-# __len__  len
-# __eq__   ==
-# __add__  +
-# __getitem__ 索引
-# __iter__ 迭代
-# __contains__ in
-# __call__ 像函数一样调用`,
-        '前面四个要会用，后面几个知道入口即可。',
-        '不要在这页展开元类或描述符。点名：索引、迭代、成员、调用对象，都是“内置写法找到特殊方法”。课程到此停。',
+        `# 创建对象    __init__
+# print(obj)   __str__
+# len(obj)     __len__
+# obj == other __eq__
+# a + b        __add__`,
+        '内置写法会去找同名的特殊方法。',
+        '只收这五个。索引、迭代、in 和把对象当函数调用，也有对应的特殊方法，这节不展开。',
       ),
     ],
     frames: [
       {
         boxes: [
-          { id: 'a', title: '要会写', lines: ['__init__', '__str__', '__len__', '__eq__'] , hot: true },
-          { id: 'b', title: '知道即可', lines: ['__getitem__', '__iter__', '__contains__', '__call__'] },
+          { id: 'a', title: '创建与显示', lines: ['__init__', '__str__'], hot: true },
+          { id: 'b', title: '查询与运算', lines: ['__len__', '__eq__', '__add__'] },
         ],
       },
     ],
   },
   {
     id: 'nx-need',
-    title: '虚拟宠物系统需求分析',
+    title: '职责怎么分',
     part: '综合实践与总结',
     steps: [
       step(
@@ -2535,7 +2679,7 @@ player = Player("小明")
 player.adopt(Cat("橘子"))
 player.adopt(Dog("旺财"))
 player.feed_all()`,
-        '每次按钮对应一次真实会执行的调用。',
+        '领养之后，操作会改这只宠物自己的属性。',
         '先领养，再对指定宠物喂食、睡觉、玩耍或散步。一键喂食走 Player.feed_all。右侧要看到调用语句和属性变化。狗的 eat 减 30，猫的 eat 减 20。玩耍只对猫，散步只对狗。',
       ),
     ],
@@ -2543,14 +2687,14 @@ player.feed_all()`,
       {
         boxes: [
           { id: 'p', title: '玩家 小明', lines: ['pets'] },
-          { id: 'c', title: '等待操作', lines: ['看按钮'] },
+          { id: 'c', title: '还没有宠物', lines: ['先领养'] },
         ],
       },
     ],
   },
   {
     id: 'nx-map',
-    title: '面向对象编程知识体系总结',
+    title: '从变量到类',
     part: '综合实践与总结',
     steps: [
       step(
@@ -2577,7 +2721,310 @@ player.feed_all()`,
       },
     ],
   },
+  {
+    id: 'nx-two',
+    title: '两只独立的猫',
+    part: '对象引用、传参与复制',
+    steps: [
+      step(
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")
+print(cat1 is cat2)`,
+        '两次调用 Cat()，得到两个实例。',
+        '先数 Cat() 出现了几次。预期：两只猫，is 为 False。',
+        { output: 'False' },
+      ),
+      step(
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")
+cat2.hunger -= 10
+print(cat1.hunger, cat2.hunger)
+print(cat1 is cat2)`,
+        '改 cat2 的饥饿值，cat1 仍是 80。',
+        '两个变量各指一只猫。改其中一只的属性，另一只不变。',
+        { output: '80 70\nFalse' },
+      ),
+    ],
+    frames: [
+      {
+        boxes: [
+          { id: 'a', title: 'cat1', lines: ['橘子'] },
+          { id: 'b', title: 'cat2', lines: ['奶茶'] },
+        ],
+        banner: '两个名字，两个实例',
+      },
+      {
+        boxes: [
+          { id: 'a', title: 'cat1', lines: ['hunger = 80'] },
+          { id: 'b', title: 'cat2', lines: ['hunger = 70'], hot: true, lineHot: 0 },
+        ],
+        banner: '改的是 cat2 指向的那一只',
+      },
+    ],
+  },
+  {
+    id: 'nx-box',
+    title: '放进列表，再传给函数',
+    part: '对象引用、传参与复制',
+    steps: [
+      step(
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")
+cats = [cat1, cat2]
+
+def feed(pet):
+    pet.hunger -= 20
+
+feed(cats[0])
+print(cat1.hunger, cat2.hunger)
+print(cat1 is cats[0])`,
+        '列表第 0 项和 cat1 是同一只猫。函数改的是它的属性。',
+        'cats[0] 不是猫的副本。feed 的形参 pet 在调用时指向这只猫。奶茶仍是 80。',
+        { output: '60 80\nTrue', ask: 'cat2 的饥饿值为什么没变？' },
+      ),
+    ],
+    frames: [
+      {
+        boxes: [
+          { id: 'n', title: 'cat1', lines: ['名字'] },
+          { id: 'lst', title: 'cats[0]', lines: ['同一引用'], hot: true },
+          { id: 'p', title: '形参 pet', lines: ['调用时绑定'], hot: true },
+          { id: 'o', title: '橘子', lines: ['hunger = 60'], hot: true, lineHot: 0 },
+        ],
+        edges: [
+          { from: 'n', to: 'o' },
+          { from: 'lst', to: 'o', hot: true },
+          { from: 'p', to: 'o', hot: true },
+        ],
+        banner: '三个名字，一只猫',
+      },
+    ],
+  },
+  {
+    id: 'nx-is',
+    title: 'is 和 ==',
+    part: '对象引用、传参与复制',
+    steps: [
+      step(
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+
+a = Cat("橘子")
+b = Cat("橘子")
+print(a == b)
+print(a is b)`,
+        '名字相同，仍是两只猫。== 和 is 都是 False。',
+        '没有定义 __eq__ 时，== 不是在比较属性值，而是在问是不是同一个对象。不要把默认的 == 讲成“属性相等”。',
+        { output: 'False\nFalse', ask: '属性一样，== 会不会因此是 True？' },
+      ),
+      step(
+        `class Cat:
+    def __init__(self, name):
+        self.name = name
+
+a = Cat("橘子")
+b = a
+print(a == b)
+print(a is b)`,
+        'b = a 之后，两个结果都变成 True。',
+        '一起变 True，是因为两个名字指向同一个对象，不是因为名字这个属性碰巧相同。',
+        { output: 'True\nTrue' },
+      ),
+    ],
+    frames: [
+      {
+        boxes: [
+          { id: 'a', title: 'a', lines: ['一只橘子'] },
+          { id: 'b', title: 'b', lines: ['另一只橘子'] },
+        ],
+        banner: '== 与 is 都在问是不是同一个对象',
+      },
+      {
+        boxes: [
+          { id: 'a', title: 'a', lines: ['引用'] },
+          { id: 'b', title: 'b', lines: ['引用'] },
+          { id: 'o', title: '同一只', lines: ['name = "橘子"'], hot: true },
+        ],
+        edges: [
+          { from: 'a', to: 'o', hot: true },
+          { from: 'b', to: 'o', hot: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'nx-cap',
+    title: '综合预测',
+    part: '本讲收束',
+    steps: [
+      step(
+        `class Cat:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        Cat.count += 1
+
+    def eat(self, n=20):
+        self.hunger -= n`,
+        '先看类：count 在类上，hunger 在实例上，eat 的 n 默认 20。',
+        '这一页不讲新语法。让学生先把类读完，再往下预测。',
+      ),
+      step(
+        `class Cat:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        Cat.count += 1
+
+    def eat(self, n=20):
+        self.hunger -= n
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")`,
+        '创建了两只猫。',
+        '问：现在有几个实例？Cat.count 是多少？预期是 2。',
+        { ask: 'Cat.count 现在是多少？' },
+      ),
+      step(
+        `class Cat:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        Cat.count += 1
+
+    def eat(self, n=20):
+        self.hunger -= n
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")
+cat3 = cat1`,
+        'cat3 = cat1 没有再创建猫。',
+        '问：现在有几只猫？cat1 和 cat3 是不是同一个对象？count 会不会变成 3？',
+        { ask: '赋值之后，Cat.count 变了吗？' },
+      ),
+      step(
+        `class Cat:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        Cat.count += 1
+
+    def eat(self, n=20):
+        self.hunger -= n
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")
+cat3 = cat1
+
+cat3.eat(10)
+cat2.eat()`,
+        '先预测三行输出，先不要往下看。',
+        'cat3.eat(10) 的 self 是橘子，n 是 10。cat2.eat() 的 self 是奶茶，n 用默认值 20。',
+        { ask: 'cat1.hunger、cat2.hunger、Cat.count 各是多少？' },
+      ),
+      step(
+        `class Cat:
+    count = 0
+
+    def __init__(self, name):
+        self.name = name
+        self.hunger = 80
+        Cat.count += 1
+
+    def eat(self, n=20):
+        self.hunger -= n
+
+cat1 = Cat("橘子")
+cat2 = Cat("奶茶")
+cat3 = cat1
+
+cat3.eat(10)
+cat2.eat()
+
+print(cat1.hunger)
+print(cat2.hunger)
+print(Cat.count)`,
+        '70、60、2。橘子被 cat3 喂过，奶茶用了默认参数，类计数仍是 2。',
+        '对照学生的预测，再逐项对：实例创建、self、默认参数、实例属性、类属性、对象引用。',
+        { output: '70\n60\n2' },
+      ),
+    ],
+    frames: [
+      {
+        boxes: [
+          { id: 'cls', title: '类 Cat', lines: ['count = 0', 'eat(self, n=20)'], dashed: true },
+        ],
+      },
+      {
+        boxes: [
+          { id: 'cls', title: '类 Cat', lines: ['count = 2'], dashed: true, hot: true },
+          { id: 'a', title: '橘子', lines: ['hunger = 80'] },
+          { id: 'b', title: '奶茶', lines: ['hunger = 80'] },
+        ],
+      },
+      {
+        boxes: [
+          { id: 'cls', title: '类 Cat', lines: ['count = 2'], dashed: true },
+          { id: 'n1', title: 'cat1', lines: ['引用'] },
+          { id: 'n3', title: 'cat3', lines: ['引用'], hot: true },
+          { id: 'o', title: '橘子', lines: ['同一只'], hot: true },
+        ],
+        edges: [
+          { from: 'n1', to: 'o' },
+          { from: 'n3', to: 'o', hot: true },
+        ],
+      },
+      {
+        boxes: [
+          { id: 'o', title: '橘子', lines: ['hunger = 70'], hot: true, lineHot: 0 },
+          { id: 'b', title: '奶茶', lines: ['hunger = 60'], hot: true, lineHot: 0 },
+          { id: 'cls', title: '类 Cat', lines: ['count = 2'], dashed: true },
+        ],
+        banner: '先预测，再看下一拍的打印',
+      },
+      {
+        boxes: [
+          { id: 'o', title: 'cat1 / cat3', lines: ['hunger = 70'], hot: true },
+          { id: 'b', title: 'cat2', lines: ['hunger = 60'] },
+          { id: 'cls', title: 'Cat.count', lines: ['2'], dashed: true, hot: true },
+        ],
+        banner: '70、60、2',
+      },
+    ],
+  },
 ];
+
+for (let index = 0; index < NEXT_PAGES.length; index += 1) {
+  const alt = FINALE_BY_ID[NEXT_PAGES[index]!.id];
+  if (alt) NEXT_PAGES[index] = alt;
+}
+for (const extra of EXTRA_FINALE_PAGES) {
+  if (!NEXT_PAGES.some((page) => page.id === extra.id)) NEXT_PAGES.push(extra);
+}
 
 const byId = Object.fromEntries(NEXT_PAGES.map((page) => [page.id, page]));
 
@@ -2592,47 +3039,129 @@ export function nextStep(id: string, phase: number): OopStep {
   return page.steps[Math.min(Math.max(phase, 0), page.steps.length - 1)]!;
 }
 
-export function nextView(id: string, phase: number): OopView {
-  const page = nextPage(id);
-  const frame = page.frames[Math.min(Math.max(phase, 0), page.frames.length - 1)]!;
-  const n = frame.boxes.length;
-  const w = n >= 4 ? 210 : n === 3 ? 250 : 300;
-  const gap = n >= 4 ? 16 : 28;
-  const total = n * w + Math.max(0, n - 1) * gap;
+function frameHeight(lines: number): number {
+  return 64 + lines * 28;
+}
+
+function placeRow(items: NextFrame['boxes'], y: number, width: number): GBox[] {
+  const gap = 28;
+  const total = items.length * width + Math.max(0, items.length - 1) * gap;
   let x = Math.max(16, (980 - total) / 2);
-  const boxes = frame.boxes.map((item) => {
-    const h = 36 + 28 + item.lines.length * 28;
+  return items.map((item) => {
     const made = box(
       item.id,
       x,
-      36,
-      w,
-      h,
+      y,
+      width,
+      frameHeight(item.lines.length),
       item.title,
       item.lines.map((text, index) => line(`${item.id}-${index}`, text, item.lineHot === index)),
       true,
       item.hot,
       item.dashed,
     );
-    x += w + gap;
+    x += width + gap;
     return made;
   });
-  const center = Object.fromEntries(boxes.map((item) => [item.id, item]));
-  const edges = (frame.edges ?? []).map((item, index) => {
-    const a = center[item.from];
-    const b = center[item.to];
-    if (!a || !b) return edge(`e${index}`, 0, 0, 0, 0, false);
-    return edge(
+}
+
+/** 有连线时按“谁指向谁”分成左右两列，箭头从格子右边进入下一格左边。 */
+export function nextView(id: string, phase: number): OopView {
+  const page = nextPage(id);
+  const frame = page.frames[Math.min(Math.max(phase, 0), page.frames.length - 1)]!;
+  const links = frame.edges ?? [];
+  if (links.length === 0) {
+    const longest = Math.max(...frame.boxes.flatMap((item) => [item.title, ...item.lines]).map((text) => text.length), 4);
+    const width = Math.min(300, Math.max(180, longest * 16 + 36));
+    return { boxes: placeRow(frame.boxes, 48, width), edges: [], banner: frame.banner };
+  }
+
+  const incoming = new Map<string, string[]>();
+  for (const item of frame.boxes) incoming.set(item.id, []);
+  for (const item of links) incoming.get(item.to)?.push(item.from);
+  const rank = new Map<string, number>();
+  const rankOf = (node: string, seen = new Set<string>()): number => {
+    const known = rank.get(node);
+    if (known != null) return known;
+    if (seen.has(node)) return 0;
+    seen.add(node);
+    const preds = incoming.get(node) ?? [];
+    const value = preds.length === 0 ? 0 : Math.max(...preds.map((pred) => rankOf(pred, seen))) + 1;
+    rank.set(node, value);
+    return value;
+  };
+  for (const item of frame.boxes) rankOf(item.id);
+
+  const linked = new Set(links.flatMap((item) => [item.from, item.to]));
+  const alone = frame.boxes.filter((item) => !linked.has(item.id));
+  const columns: NextFrame['boxes'][] = [];
+  for (const item of frame.boxes) {
+    if (!linked.has(item.id)) continue;
+    const index = rank.get(item.id) ?? 0;
+    columns[index] ??= [];
+    columns[index].push(item);
+  }
+  const used = columns.filter((column) => column.length > 0);
+  const longest = Math.max(
+    ...frame.boxes.flatMap((item) => [item.title, ...item.lines]).map((text) => text.length),
+    4,
+  );
+  const gapX = used.length <= 2 ? 150 : 88;
+  let width = Math.min(280, Math.max(176, longest * 15 + 32));
+  const fitted = used.length * width + Math.max(0, used.length - 1) * gapX;
+  if (fitted > 940) width = Math.max(160, Math.floor((940 - (used.length - 1) * gapX) / used.length));
+  const graphWidth = used.length * width + Math.max(0, used.length - 1) * gapX;
+  const originX = Math.max(16, (980 - graphWidth) / 2);
+  const top = alone.length > 0 ? 150 : 28;
+  const boxes: GBox[] = alone.length > 0 ? placeRow(alone, 20, Math.min(width, 260)) : [];
+  const placed = new Map<string, GBox>();
+  used.forEach((column, columnIndex) => {
+    const heights = column.map((item) => frameHeight(item.lines.length));
+    const stack = heights.reduce((sum, height) => sum + height, 0) + Math.max(0, column.length - 1) * 36;
+    let y = top + Math.max(0, (300 - stack) / 2);
+    const x = originX + columnIndex * (width + gapX);
+    column.forEach((item, index) => {
+      const made = box(
+        item.id,
+        x,
+        y,
+        width,
+        heights[index]!,
+        item.title,
+        item.lines.map((text, lineIndex) => line(`${item.id}-${lineIndex}`, text, item.lineHot === lineIndex)),
+        true,
+        item.hot,
+        item.dashed,
+      );
+      boxes.push(made);
+      placed.set(item.id, made);
+      y += heights[index]! + 36;
+    });
+  });
+  const arrivals = new Map<string, number>();
+  for (const item of links) arrivals.set(item.to, (arrivals.get(item.to) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  const edges = links.map((item, index) => {
+    const from = placed.get(item.from);
+    const to = placed.get(item.to);
+    if (!from || !to) return edge(`e${index}`, 0, 0, 0, 0, false);
+    const count = arrivals.get(item.to) ?? 1;
+    const slot = seen.get(item.to) ?? 0;
+    seen.set(item.to, slot + 1);
+    const spread = (slot - (count - 1) / 2) * 28;
+    const drawn = edge(
       `e${index}`,
-      a.x + a.w / 2,
-      a.y + a.h,
-      b.x + b.w / 2,
-      b.y,
+      from.x + from.w,
+      from.y + from.h / 2,
+      to.x,
+      to.y + to.h / 2 + spread,
       true,
       item.dashed,
       item.hot,
       item.label,
     );
+    drawn.elbow = true;
+    return drawn;
   });
   return { boxes, edges, banner: frame.banner };
 }

@@ -95,5 +95,6 @@ export function buildLesson(spec: LectureSpec): Lesson {
     parts: spec.parts.map((p) => ({ index: p.id, title: p.title })),
     sceneCount: scenes.length,
     scenes,
+    homeworkSceneId: spec.homework?.sceneId,
   };
 }
