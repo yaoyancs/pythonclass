@@ -30,41 +30,30 @@ function buildRangeQuery(filter: string | AnalyticsFilterRange, includeTeacher: 
 }
 
 export async function fetchAnalyticsSummary(
-  token: string,
   filter: string | AnalyticsFilterRange,
   includeTeacher = false,
 ): Promise<SummaryResult> {
   const q = buildRangeQuery(filter, includeTeacher);
-  const res = await fetch(`/api/analytics/summary?${q}`, {
-    headers: { authorization: `Bearer ${token}` },
-  });
+  const res = await fetch(`/api/analytics/summary?${q}`);
   if (!res.ok) throw new TeacherApiError(await parseError(res), res.status);
   return (await res.json()) as SummaryResult;
 }
 
-export async function fetchAnalyticsOverview(
-  token: string,
-  includeTeacher = false,
-): Promise<OverviewResult> {
+export async function fetchAnalyticsOverview(includeTeacher = false): Promise<OverviewResult> {
   const q = new URLSearchParams();
   if (includeTeacher) q.set('includeTeacher', '1');
   const suffix = q.toString();
-  const res = await fetch(`/api/analytics/overview${suffix ? `?${suffix}` : ''}`, {
-    headers: { authorization: `Bearer ${token}` },
-  });
+  const res = await fetch(`/api/analytics/overview${suffix ? `?${suffix}` : ''}`);
   if (!res.ok) throw new TeacherApiError(await parseError(res), res.status);
   return (await res.json()) as OverviewResult;
 }
 
 export async function fetchLessonHeat(
-  token: string,
   filter: string | AnalyticsFilterRange,
   includeTeacher = false,
 ): Promise<{ date: string; truncated?: boolean; lessons: LessonHeat[] }> {
   const q = buildRangeQuery(filter, includeTeacher);
-  const res = await fetch(`/api/analytics/lessons?${q}`, {
-    headers: { authorization: `Bearer ${token}` },
-  });
+  const res = await fetch(`/api/analytics/lessons?${q}`);
   if (!res.ok) throw new TeacherApiError(await parseError(res), res.status);
   return (await res.json()) as { date: string; truncated?: boolean; lessons: LessonHeat[] };
 }

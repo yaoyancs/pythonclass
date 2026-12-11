@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'ink';
   size?: 'sm' | 'md' | 'lg';
   children: ReactNode;
 }
@@ -12,6 +12,7 @@ const variants = {
     'bg-classroom-stage border border-classroom-border text-text-primary hover:bg-classroom-playground disabled:opacity-40',
   ghost: 'text-text-secondary hover:text-text-primary hover:bg-classroom-playground disabled:opacity-40',
   danger: 'bg-error/10 text-error border border-error/40 hover:bg-error/20 disabled:opacity-40',
+  ink: 'bg-[#16324F] text-white hover:bg-[#1E4266] disabled:opacity-40 disabled:cursor-not-allowed',
 };
 
 const sizes = {

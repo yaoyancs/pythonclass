@@ -11,7 +11,7 @@ import type {
   OverviewResult,
   SummaryResult,
 } from '../../analytics/types';
-import { TeacherApiError, loadTeacherToken } from '../../api/teacherApi';
+import { TeacherApiError } from '../../api/teacherApi';
 import { shanghaiDateInputValue } from '../../analytics/dates';
 import { getLessonById } from '../../data/lessons';
 import type { SceneType } from '../../types/scene';
@@ -123,14 +123,9 @@ export function AnalyticsPanel({ onClose }: AnalyticsPanelProps) {
   }, [customEnd, customStart, date, rangeMode]);
 
   useEffect(() => {
-    const token = loadTeacherToken();
-    if (!token) {
-      setError('未登录教师台');
-      return;
-    }
     let cancelled = false;
     setOverviewBusy(true);
-    void fetchAnalyticsOverview(token, includeTeacher)
+    void fetchAnalyticsOverview(includeTeacher)
       .then((data) => {
         if (!cancelled) setOverview(data);
       })
@@ -146,17 +141,12 @@ export function AnalyticsPanel({ onClose }: AnalyticsPanelProps) {
   }, [includeTeacher]);
 
   useEffect(() => {
-    const token = loadTeacherToken();
-    if (!token) {
-      setError('未登录教师台');
-      return;
-    }
     let cancelled = false;
     setDayBusy(true);
     setError(null);
     void Promise.all([
-      fetchAnalyticsSummary(token, activeFilter, includeTeacher),
-      fetchLessonHeat(token, activeFilter, includeTeacher),
+      fetchAnalyticsSummary(activeFilter, includeTeacher),
+      fetchLessonHeat(activeFilter, includeTeacher),
     ])
       .then(([sum, heat]) => {
         if (cancelled) return;

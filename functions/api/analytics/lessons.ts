@@ -1,4 +1,4 @@
-import { json, requireTeacherSession, type TeacherEnv } from '../teacher/_shared';
+import { json, type TeacherEnv } from '../teacher/_shared';
 import { buildLessonHeat, resolveQueryRange } from './_logic';
 import { loadHitsWindow } from './_db';
 
@@ -9,8 +9,6 @@ type PagesContext = {
 
 export const onRequestGet = async (context: PagesContext): Promise<Response> => {
   const { request, env } = context;
-  const denied = await requireTeacherSession(request, env);
-  if (denied) return denied;
 
   if (!env.ANALYTICS_DB) {
     return json({ error: '未绑定 ANALYTICS_DB' }, 503);

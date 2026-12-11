@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type PointerEvent as ReactPointerEvent, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useLessonAnalytics } from '../../analytics/useLessonAnalytics';
 import { useSceneEngine } from '../../engine/SceneEngine';
+import type { Scene } from '../../types/scene';
 import { ClassroomHeader } from './ClassroomHeader';
 import { ClassroomFooter } from './ClassroomFooter';
 import { TeachingStage } from '../stage/TeachingStage';
@@ -12,6 +13,23 @@ import { AnnotationCanvas } from '../controls/AnnotationCanvas';
 const DEFAULT_RIGHT_PCT = 38;
 const MIN_RIGHT_PCT = 28;
 const MAX_RIGHT_PCT = 72;
+const SPLITTER_PX = 10;
+
+function splitPreset(scene: Scene, paired: boolean, drill: boolean, editorLeft: boolean) {
+  const content = scene.content;
+  if (paired) return { id: 'paired', pct: 50 };
+  if (drill) return { id: 'drill', pct: 58 };
+  if (content.recursionTrace || content.hanoiTrace) return { id: 'trace', pct: 50 };
+  if (content.petGame === 'play') return { id: 'pet-play', pct: 34 };
+  if (content.petIntro || content.oopFlow || content.oopDrill || content.oopNext || content.selfBind || content.petLive) {
+    return { id: 'oop', pct: 64 };
+  }
+  if (content.flowDiagram || content.stepRun) return { id: 'flow', pct: 50 };
+  if (content.starFlow && editorLeft) return { id: 'star', pct: 40 };
+  if (content.image && editorLeft) return { id: 'image', pct: 58 };
+  if (editorLeft) return { id: 'editor-left', pct: 42 };
+  return { id: 'stage-left', pct: DEFAULT_RIGHT_PCT };
+}
 
 export function ClassroomShell() {
   useLessonAnalytics();
@@ -22,9 +40,18 @@ export function ClassroomShell() {
   const editorLeft = scene.editorSide === 'left';
   const drill = Boolean(scene.content.loopDrill);
   const mainRef = useRef<HTMLElement>(null);
+  const overrides = useRef<Record<string, number>>({});
   const [rightPct, setRightPct] = useState(DEFAULT_RIGHT_PCT);
+  const rightPctRef = useRef(rightPct);
+  rightPctRef.current = rightPct;
   const [isDragging, setIsDragging] = useState(false);
   const [annotationActive, setAnnotationActive] = useState(false);
+  const preset = useMemo(
+    () => splitPreset(scene, paired, drill, editorLeft),
+    [scene, paired, drill, editorLeft],
+  );
+  const presetIdRef = useRef(preset.id);
+  presetIdRef.current = preset.id;
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -42,16 +69,8 @@ export function ClassroomShell() {
   }, []);
 
   useEffect(() => {
-    if (paired) setRightPct(50);
-    else if (drill) setRightPct(58);
-    else if (scene.content.recursionTrace || scene.content.hanoiTrace) setRightPct(50);
-    else if (scene.content.petGame === 'play') setRightPct(34);
-    else if (scene.content.petIntro || scene.content.oopFlow || scene.content.oopDrill || scene.content.oopNext || scene.content.selfBind || scene.content.petLive) setRightPct(64);
-    else if (scene.content.flowDiagram || scene.content.stepRun) setRightPct(50);
-    else if (scene.content.starFlow && editorLeft) setRightPct(40);
-    else if (scene.content.image && editorLeft) setRightPct(58);
-    else if (editorLeft) setRightPct(42);
-  }, [paired, drill, editorLeft, scene.id, scene.content.flowDiagram, scene.content.stepRun, scene.content.petIntro, scene.content.oopFlow, scene.content.oopDrill, scene.content.oopNext, scene.content.selfBind, scene.content.petLive, scene.content.petGame, scene.content.recursionTrace, scene.content.hanoiTrace, scene.content.image, scene.content.starFlow]);
+    setRightPct(overrides.current[preset.id] ?? preset.pct);
+  }, [preset.id, preset.pct]);
 
   const handleSplitterPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -59,7 +78,7 @@ export function ClassroomShell() {
     if (!main) return;
 
     const startX = e.clientX;
-    const startPct = rightPct;
+    const startPct = rightPctRef.current;
     const mainWidth = main.getBoundingClientRect().width;
     if (mainWidth <= 0) return;
 
@@ -70,10 +89,12 @@ export function ClassroomShell() {
     const onMove = (ev: PointerEvent) => {
       const deltaPct = ((ev.clientX - startX) / mainWidth) * 100;
       const next = Math.min(MAX_RIGHT_PCT, Math.max(MIN_RIGHT_PCT, startPct - deltaPct));
+      rightPctRef.current = next;
       setRightPct(next);
     };
 
     const onUp = () => {
+      overrides.current[presetIdRef.current] = rightPctRef.current;
       setIsDragging(false);
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
@@ -83,7 +104,7 @@ export function ClassroomShell() {
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
-  }, [rightPct]);
+  }, []);
 
   return (
     <div className="classroom-grid h-full">
@@ -99,7 +120,7 @@ export function ClassroomShell() {
         style={
           isFullscreenLayout || editorOnly
             ? undefined
-            : { gridTemplateColumns: editorLeft ? `${100 - rightPct}% 6px ${rightPct}%` : `minmax(0, 1fr) 6px ${rightPct}%` }
+            : { gridTemplateColumns: editorLeft ? `${100 - rightPct}% ${SPLITTER_PX}px ${rightPct}%` : `minmax(0, 1fr) ${SPLITTER_PX}px ${rightPct}%` }
         }
       >
         {paired && !isFullscreenLayout ? (
@@ -110,7 +131,6 @@ export function ClassroomShell() {
             <Splitter
               isDragging={isDragging}
               rightPct={rightPct}
-              setRightPct={setRightPct}
               onPointerDown={handleSplitterPointerDown}
             />
             <div className="min-h-0 overflow-hidden">
@@ -129,7 +149,6 @@ export function ClassroomShell() {
             <Splitter
               isDragging={isDragging}
               rightPct={rightPct}
-              setRightPct={setRightPct}
               onPointerDown={handleSplitterPointerDown}
             />
             <div className="min-h-0 overflow-hidden">
@@ -146,7 +165,6 @@ export function ClassroomShell() {
                 <Splitter
                   isDragging={isDragging}
                   rightPct={rightPct}
-                  setRightPct={setRightPct}
                   onPointerDown={handleSplitterPointerDown}
                 />
                 <div className="min-h-0 overflow-hidden">
@@ -177,36 +195,37 @@ export function ClassroomShell() {
 function Splitter({
   isDragging,
   rightPct,
-  setRightPct,
   onPointerDown,
 }: {
   isDragging: boolean;
   rightPct: number;
-  setRightPct: Dispatch<SetStateAction<number>>;
   onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => void;
 }) {
   return (
     <div
       role="separator"
       aria-orientation="vertical"
-      aria-label="调整讲台与代码区宽度"
+      aria-label="左右拖动，调整讲台与代码区宽度"
       aria-valuenow={Math.round(rightPct)}
       aria-valuemin={MIN_RIGHT_PCT}
       aria-valuemax={MAX_RIGHT_PCT}
-      tabIndex={0}
       className={`relative z-10 cursor-col-resize touch-none ${
         isDragging ? 'bg-accent' : 'bg-classroom-border hover:bg-accent/70'
       }`}
       onPointerDown={onPointerDown}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          setRightPct((p) => Math.min(MAX_RIGHT_PCT, p + 2));
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          setRightPct((p) => Math.max(MIN_RIGHT_PCT, p - 2));
-        }
-      }}
-    />
+    >
+      <span
+        className={`absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center rounded-lg border px-1.5 py-1 leading-none shadow-card ${
+          isDragging
+            ? 'border-accent bg-accent text-white'
+            : 'border-classroom-border bg-classroom-stage text-text-secondary'
+        }`}
+      >
+        <span className="text-[14px]" aria-hidden>
+          ↔
+        </span>
+        <span className="mt-0.5 whitespace-nowrap text-[14px]">左右拖动</span>
+      </span>
+    </div>
   );
 }

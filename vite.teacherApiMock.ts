@@ -105,13 +105,6 @@ export function teacherApiMockPlugin(): Plugin {
               return;
             }
 
-            const auth = req.headers.authorization || '';
-            const m = /^Bearer\s+(.+)$/i.exec(auth.trim());
-            const token = m?.[1]?.trim();
-            if (!token || !tokens.has(token)) {
-              return json(res, 401, { error: '未登录教师台' });
-            }
-
             const excludeTeacher = query.get('includeTeacher') !== '1';
             if (url === '/api/analytics/overview' && req.method === 'GET') {
               return json(res, 200, buildOverview(hits, excludeTeacher));

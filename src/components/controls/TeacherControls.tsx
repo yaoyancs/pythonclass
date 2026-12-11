@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useSceneEngine } from '../../engine/SceneEngine';
 import { useRosterSession } from '../../hooks/useRosterSession';
-import { AnalyticsPanel } from './AnalyticsPanel';
 import { useTeacherAuth } from '../../hooks/useTeacherAuth';
 import { getClassLabel, rosterSummary } from '../../utils/rosterStorage';
 import { Button } from '../ui/Button';
@@ -14,7 +13,7 @@ import { PerformancePanel } from './PerformancePanel';
 import { RosterManagePanel } from './RosterManagePanel';
 import { TeacherUnlockPanel } from './TeacherUnlockPanel';
 
-type Panel = 'none' | 'attendance' | 'performance' | 'roster' | 'analytics';
+type Panel = 'none' | 'attendance' | 'performance' | 'roster';
 
 function syncLabel(status: ReturnType<typeof useTeacherAuth>['syncStatus']): string {
   if (status === 'syncing') return '同步中…';
@@ -34,7 +33,7 @@ function PageControls({ trailing }: { trailing?: ReactNode }) {
           to="/"
           className="rounded-full border border-classroom-border bg-classroom-stage px-3 py-1 text-sm font-medium text-text-primary transition-colors hover:bg-classroom-playground"
         >
-          首页
+          返回课程首页
         </Link>
         <Button variant="secondary" size="sm" onClick={() => setPanel('lesson')}>
           各讲
@@ -127,10 +126,6 @@ function StudentControls({
       },
     },
     {
-      label: '访问统计',
-      action: () => setPanel('analytics'),
-    },
-    {
       label: '班级名单',
       action: () => setPanel('roster'),
     },
@@ -139,8 +134,8 @@ function StudentControls({
   return (
     <>
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <Button variant="ghost" size="sm" onClick={() => setExpanded((v) => !v)}>
-          学生管理 · {classLabel} {expanded ? '▴' : '▾'}
+        <Button variant="ink" size="sm" onClick={() => setExpanded((v) => !v)}>
+          课堂管理 · {classLabel} {expanded ? '▴' : '▾'}
         </Button>
         <span
           className={`text-xs ${
@@ -160,7 +155,7 @@ function StudentControls({
           size="sm"
           type="button"
           onClick={() => {
-            if (window.confirm('锁定学生管理？考勤、抽点、名单等将需要重新解锁。页面跳转不受影响。')) {
+            if (window.confirm('锁定课堂管理？考勤、抽点、名单等将需要重新解锁。页面跳转不受影响。')) {
               onLock();
             }
           }}
@@ -251,7 +246,6 @@ function StudentControls({
         />
         </div>
       )}
-      {panel === 'analytics' && <AnalyticsPanel onClose={closePanel} />}
     </>
   );
 }
@@ -269,8 +263,8 @@ export function TeacherControls() {
       pushPackNow={auth.pushPackNow}
     />
   ) : (
-    <Button variant="ghost" size="sm" type="button" onClick={() => setShowUnlock(true)}>
-      课堂管理控制台
+    <Button variant="ink" size="sm" type="button" onClick={() => setShowUnlock(true)}>
+      课堂管理
     </Button>
   );
 
