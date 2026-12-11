@@ -27,6 +27,7 @@ export interface SceneLocalState {
   aiReviewShown: boolean;
   humanReviewDone: boolean;
   code: string;
+  pairedCode: string;
   lastOutput: PythonResult | null;
   voteSelection: string | null;
 }
@@ -36,6 +37,8 @@ export interface ClassroomState {
   currentSceneIndex: number;
   scenePhase: ScenePhase;
   sceneLocal: SceneLocalState;
+  /** 离开某一页时保存的互动状态，翻回来时恢复该页改过的代码 */
+  sceneLocals: Record<string, SceneLocalState>;
   isFullscreen: boolean;
   editorFocused: boolean;
   isRunning: boolean;
@@ -58,12 +61,13 @@ export type ClassroomAction =
   | { type: 'SHOW_AI_REVIEW' }
   | { type: 'COMPLETE_HUMAN_REVIEW' }
   | { type: 'UPDATE_CODE'; code: string; clearOutput?: boolean }
+  | { type: 'UPDATE_PAIRED_CODE'; code: string }
   | { type: 'SELECT_VOTE'; option: string }
   | { type: 'SET_FULLSCREEN'; value: boolean }
   | { type: 'SET_EDITOR_FOCUSED'; value: boolean }
   | { type: 'HYDRATE'; state: ClassroomState };
 
-export const initialSceneLocalState = (code = ''): SceneLocalState => ({
+export const initialSceneLocalState = (code = '', pairedCode = ''): SceneLocalState => ({
   predictionSelected: null,
   predictionSubmitted: false,
   runUnlocked: false,
@@ -74,6 +78,7 @@ export const initialSceneLocalState = (code = ''): SceneLocalState => ({
   aiReviewShown: false,
   humanReviewDone: false,
   code,
+  pairedCode,
   lastOutput: null,
   voteSelection: null,
 });

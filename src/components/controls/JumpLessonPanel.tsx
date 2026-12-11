@@ -13,7 +13,7 @@ export function JumpLessonPanel({ onClose }: JumpLessonPanelProps) {
   const { lesson } = useSceneEngine();
 
   return (
-    <TeacherPanel title="跳转到某一讲" onClose={onClose}>
+    <TeacherPanel title="各讲" onClose={onClose}>
       <ul className="space-y-2">
         {LECTURES.map((lec) => {
           const current = lec.id === lesson.id;

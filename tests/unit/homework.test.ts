@@ -23,7 +23,7 @@ describe('lecture homework', () => {
     const spec = offering2026S.lectures.find((l) => l.id === 'lesson09')!;
     const lesson = buildLesson(spec);
     const index = findHomeworkSceneIndex(lesson);
-    expect(lectureMetaFromSpec(spec).homeworkLinkLabel).toBe('综合项目作业');
+    expect(lectureMetaFromSpec(spec).homeworkLinkLabel).toBe('综合大作业');
     expect(lesson.scenes[index]?.id).toBe('oop-project');
     expect(lesson.scenes.slice(index + 1)).toEqual([]);
   });

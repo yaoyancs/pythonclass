@@ -565,9 +565,10 @@ export interface SyntaxMapContent {
   branches: { title: string; code?: string; notes?: string[] }[];
 }
 
-/** 第 10 讲：按知识关系展开的回顾，不是按讲次目录。 */
+/** 第 10 讲：总图、六条主线、横向关联、对比、案例、结课。 */
 export interface ReviewMapContent {
-  mode: 'panorama' | 'types' | 'control' | 'objects' | 'organize' | 'functions' | 'solve';
+  mode: 'tree' | 'links' | 'compare' | 'evolve' | 'close';
+  tree?: 'overview' | 'data' | 'flow' | 'struct' | 'fn' | 'oop' | 'mod';
 }
 
 /** 第 10 页：整数精确存放，浮点数拆成符号、指数、尾数 */

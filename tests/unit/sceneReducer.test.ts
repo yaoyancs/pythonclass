@@ -85,4 +85,16 @@ describe('sceneReducer', () => {
     const hydrated = sceneReducer(lesson01, state, { type: 'HYDRATE', state: moved });
     expect(hydrated.currentSceneIndex).toBe(1);
   });
+
+  it('keeps edited code when flipping away and back', () => {
+    const index = lesson01.scenes.findIndex((scene) => scene.code?.initial);
+    const start = createInitialState(lesson01, index);
+    const edited = sceneReducer(lesson01, start, { type: 'UPDATE_CODE', code: 'print("keep")' });
+    const away = sceneReducer(lesson01, edited, { type: 'NEXT_SCENE' });
+    expect(away.currentSceneIndex).not.toBe(edited.currentSceneIndex);
+    expect(away.sceneLocal.code).not.toBe('print("keep")');
+    const back = sceneReducer(lesson01, away, { type: 'PREV_SCENE' });
+    expect(back.currentSceneIndex).toBe(edited.currentSceneIndex);
+    expect(back.sceneLocal.code).toBe('print("keep")');
+  });
 });

@@ -69,12 +69,15 @@ describe('lesson 9 finale', () => {
       expect(cue?.say.length, scene.id).toBeGreaterThan(0);
       expect(scene.content.body ?? '', scene.id).not.toContain(cue!.say[0]!);
     }
-    for (const id of ['review-panorama', 'review-types', 'review-control', 'review-objects', 'review-organize', 'review-solve', 'review-close']) {
-      expect(TEACHER_CUES[id]?.summary.length).toBeGreaterThan(0);
+    for (const id of [
+      'review-overview', 'review-data', 'review-flow', 'review-struct', 'review-fn',
+      'review-oop', 'review-mod', 'review-links', 'review-compare', 'review-evolve', 'review-close',
+    ]) {
+      expect(TEACHER_CUES[id]?.summary.length, id).toBeGreaterThan(0);
     }
-    expect(TEACHER_CUES['review-panorama']?.minutes.startsWith('100')).toBe(true);
-    const review = lesson.scenes.find((scene) => scene.id === 'review-panorama');
-    expect(review?.partId).toBe('11');
+    expect(lesson.scenes.some((scene) => scene.id === 'review-overview')).toBe(false);
+    const lesson10 = buildLesson(offering2026S.lectures.find((item) => item.id === 'lesson10')!);
+    expect(lesson10.scenes.some((scene) => scene.id === 'review-overview')).toBe(true);
     expect(lesson.scenes.some((scene) => /@classmethod|@staticmethod/.test(scene.code?.initial ?? ''))).toBe(false);
   });
 

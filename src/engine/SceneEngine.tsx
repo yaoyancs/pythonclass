@@ -41,7 +41,13 @@ export function SceneEngineProvider({
       if (saved && saved.lessonId === lesson.id) {
         const maxIndex = lesson.scenes.length - 1;
         const index = Math.min(Math.max(saved.currentSceneIndex, 0), maxIndex);
-        return { ...saved, currentSceneIndex: index, isRunning: false, editorFocused: false };
+        return {
+          ...saved,
+          currentSceneIndex: index,
+          sceneLocals: saved.sceneLocals ?? {},
+          isRunning: false,
+          editorFocused: false,
+        };
       }
       return createInitialState(lesson);
     },

@@ -13,8 +13,14 @@ export function HomeTeacherBar() {
   if (!auth.unlocked) {
     return (
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="md" type="button" onClick={() => setShowUnlock(true)}>
-          教师解锁
+        <Button
+          variant="ghost"
+          size="sm"
+          type="button"
+          className="px-0 py-0 text-[0.8em] font-medium text-text-secondary/70 hover:bg-transparent hover:text-text-primary"
+          onClick={() => setShowUnlock(true)}
+        >
+          访问统计
         </Button>
         {showUnlock && (
           <TeacherUnlockPanel
@@ -30,13 +36,20 @@ export function HomeTeacherBar() {
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="ghost" size="md" type="button" onClick={() => setShowStats(true)}>
+      <Button
+        variant="ghost"
+        size="sm"
+        type="button"
+        className="px-0 py-0 text-[0.8em] font-medium text-text-secondary/70 hover:bg-transparent hover:text-text-primary"
+        onClick={() => setShowStats(true)}
+      >
         访问统计
       </Button>
       <Button
         variant="ghost"
-        size="md"
+        size="sm"
         type="button"
+        className="px-0 py-0 text-[0.8em] font-medium text-text-secondary/70 hover:bg-transparent hover:text-text-primary"
         onClick={() => {
           if (window.confirm('锁定教师台？')) void auth.lock();
         }}

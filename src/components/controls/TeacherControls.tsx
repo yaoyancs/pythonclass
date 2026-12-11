@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useSceneEngine } from '../../engine/SceneEngine';
 import { useRosterSession } from '../../hooks/useRosterSession';
 import { AnalyticsPanel } from './AnalyticsPanel';
@@ -24,28 +25,22 @@ function syncLabel(status: ReturnType<typeof useTeacherAuth>['syncStatus']): str
 
 /** 页面控制：跳转、初始化，不需要教师解锁 */
 function PageControls({ trailing }: { trailing?: ReactNode }) {
-  const { dispatch } = useSceneEngine();
   const [panel, setPanel] = useState<'none' | 'lesson' | 'page'>('none');
 
   return (
     <>
       <div className="flex flex-wrap justify-center items-center gap-1.5">
+        <Link
+          to="/"
+          className="rounded-full border border-classroom-border bg-classroom-stage px-3 py-1 text-sm font-medium text-text-primary transition-colors hover:bg-classroom-playground"
+        >
+          首页
+        </Link>
         <Button variant="secondary" size="sm" onClick={() => setPanel('lesson')}>
-          跳转到某一讲
+          各讲
         </Button>
         <Button variant="secondary" size="sm" onClick={() => setPanel('page')}>
-          跳转到本讲某页
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            if (window.confirm('确定初始化本页？本页互动进度与代码将重置。')) {
-              dispatch({ type: 'RESTART_SCENE' });
-            }
-          }}
-        >
-          初始化本页
+          本讲目录
         </Button>
         {trailing}
       </div>
@@ -275,7 +270,7 @@ export function TeacherControls() {
     />
   ) : (
     <Button variant="ghost" size="sm" type="button" onClick={() => setShowUnlock(true)}>
-      解锁学生管理
+      课堂管理控制台
     </Button>
   );
 

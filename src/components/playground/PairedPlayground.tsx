@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Editor, { type BeforeMount } from '@monaco-editor/react';
 import { trackRun, trackRunResult } from '../../analytics/client';
 import { useSceneEngine } from '../../engine/SceneEngine';
@@ -35,17 +35,12 @@ const defineTheme: BeforeMount = (monaco) => {
 const PAIRED_EDITOR_HEIGHT = 520;
 
 export function PairedPlayground() {
-  const { scene, state } = useSceneEngine();
+  const { scene, state, dispatch } = useSceneEngine();
   const paired = scene.pairedCode;
   const { isReady, runCode } = usePythonEngine();
-  const [code, setCode] = useState(paired?.initial ?? '');
+  const code = state.sceneLocal.pairedCode || paired?.initial || '';
   const [output, setOutput] = useState<PythonResult | null>(null);
   const [running, setRunning] = useState(false);
-
-  useEffect(() => {
-    setCode(paired?.initial ?? '');
-    setOutput(null);
-  }, [scene.id, paired?.initial]);
 
   if (!paired) return null;
 
@@ -100,7 +95,7 @@ export function PairedPlayground() {
             theme={state.lessonId === 'lesson08' ? 'classroom-comment-red' : 'classroom'}
             beforeMount={defineTheme}
             value={code}
-            onChange={(value) => setCode(value ?? '')}
+            onChange={(value) => dispatch({ type: 'UPDATE_PAIRED_CODE', code: value ?? '' })}
             options={{
               fontSize: 24,
               quickSuggestions: { other: true, comments: false, strings: false },
@@ -120,7 +115,7 @@ export function PairedPlayground() {
             <Button variant="primary" size="lg" disabled={!isReady || running} onClick={run}>
               {running ? '运行中…' : '运行'}
             </Button>
-            <Button variant="secondary" size="lg" onClick={() => { setCode(paired.initial); setOutput(null); }}>
+            <Button variant="secondary" size="lg" onClick={() => { dispatch({ type: 'UPDATE_PAIRED_CODE', code: paired.initial }); setOutput(null); }}>
               重置
             </Button>
           </div>

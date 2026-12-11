@@ -218,7 +218,7 @@ export function TeachingStage() {
   if (content.reviewMap) {
     return (
       <section className="h-full overflow-hidden">
-        <ReviewMapStage mode={content.reviewMap.mode} sceneId={scene.id} />
+        <ReviewMapStage mode={content.reviewMap.mode} sceneId={scene.id} tree={content.reviewMap.tree} />
       </section>
     );
   }

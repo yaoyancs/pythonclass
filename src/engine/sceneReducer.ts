@@ -11,23 +11,44 @@ export function getSceneFromLesson(lesson: Lesson, index: number): Scene {
   return lesson.scenes[index]!;
 }
 
-function initSceneState(lesson: Lesson, index: number): ClassroomState {
-  const scene = getSceneFromLesson(lesson, index);
-  const code = scene.code?.initial ?? '';
-  const phase = getInitialPhase(scene);
-  const local = initialSceneLocalState(code);
+function freshLocal(scene: Scene): SceneLocalState {
+  const local = initialSceneLocalState(scene.code?.initial ?? '', scene.pairedCode?.initial ?? '');
   if (!scene.prediction && !scene.requiresPrediction) {
     local.runUnlocked = !!scene.code;
   }
+  return local;
+}
+
+function initSceneState(
+  lesson: Lesson,
+  index: number,
+  sceneLocals: Record<string, SceneLocalState> = {},
+): ClassroomState {
+  const scene = getSceneFromLesson(lesson, index);
+  const cached = sceneLocals[scene.id];
+  const local = cached
+    ? {
+        ...cached,
+        pairedCode: cached.pairedCode ?? scene.pairedCode?.initial ?? '',
+      }
+    : freshLocal(scene);
   return {
     lessonId: lesson.id,
     currentSceneIndex: index,
-    scenePhase: phase,
+    scenePhase: cached ? inferPhase(local, scene) : getInitialPhase(scene),
     sceneLocal: local,
+    sceneLocals,
     isFullscreen: false,
     editorFocused: false,
     isRunning: false,
   };
+}
+
+function inferPhase(local: SceneLocalState, scene: Scene) {
+  if (local.revealShown) return 'reveal' as const;
+  if (local.lastOutput) return 'output' as const;
+  if (local.predictionSubmitted) return 'predictSubmitted' as const;
+  return getInitialPhase(scene);
 }
 
 export function createInitialState(lesson: Lesson, sceneIndex = 0): ClassroomState {
@@ -37,7 +58,19 @@ export function createInitialState(lesson: Lesson, sceneIndex = 0): ClassroomSta
 }
 
 function withScene(lesson: Lesson, index: number, prev: ClassroomState): ClassroomState {
-  const next = initSceneState(lesson, index);
+  const prevScene = getSceneFromLesson(lesson, prev.currentSceneIndex);
+  const sceneLocals = { ...prev.sceneLocals, [prevScene.id]: prev.sceneLocal };
+  const next = initSceneState(lesson, index, sceneLocals);
+  return {
+    ...next,
+    isFullscreen: prev.isFullscreen,
+  };
+}
+
+function restartScene(lesson: Lesson, prev: ClassroomState): ClassroomState {
+  const scene = getSceneFromLesson(lesson, prev.currentSceneIndex);
+  const { [scene.id]: _dropped, ...sceneLocals } = prev.sceneLocals;
+  const next = initSceneState(lesson, prev.currentSceneIndex, sceneLocals);
   return {
     ...next,
     isFullscreen: prev.isFullscreen,
@@ -86,7 +119,10 @@ export function sceneReducer(
 
   switch (action.type) {
     case 'HYDRATE':
-      return action.state;
+      return {
+        ...action.state,
+        sceneLocals: action.state.sceneLocals ?? {},
+      };
 
     case 'NEXT_SCENE': {
       if (state.currentSceneIndex >= lesson.scenes.length - 1) return state;
@@ -105,7 +141,7 @@ export function sceneReducer(
     }
 
     case 'RESTART_SCENE':
-      return withScene(lesson, state.currentSceneIndex, state);
+      return restartScene(lesson, state);
 
     case 'SET_PHASE':
       return { ...state, scenePhase: action.phase };
@@ -210,6 +246,12 @@ export function sceneReducer(
           lastOutput: action.clearOutput ? null : state.sceneLocal.lastOutput,
         },
         scenePhase: state.scenePhase === 'output' ? 'modify' : state.scenePhase,
+      };
+
+    case 'UPDATE_PAIRED_CODE':
+      return {
+        ...state,
+        sceneLocal: { ...state.sceneLocal, pairedCode: action.code },
       };
 
     case 'SELECT_VOTE':

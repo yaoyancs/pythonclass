@@ -9,7 +9,7 @@ export function JumpPagePanel({ onClose }: JumpPagePanelProps) {
   const { lesson, state, dispatch } = useSceneEngine();
 
   return (
-    <TeacherPanel title="跳转到本讲某页" onClose={onClose} wide>
+    <TeacherPanel title="本讲目录" onClose={onClose} wide>
       <ul className="space-y-1.5">
         {lesson.scenes.map((scene, index) => {
           const current = index === state.currentSceneIndex;

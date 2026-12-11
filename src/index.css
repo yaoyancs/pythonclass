@@ -27,6 +27,22 @@
     background: #f4f7f5;
   }
 
+  /* 首页与课堂页同底，避免角上装饰渐变和内容抢。 */
+  .home-wash {
+    height: auto;
+    min-height: 100%;
+    background: #f4f7f5;
+  }
+
+  .home-feature {
+    background: #12211c;
+  }
+
+  /* 首页字号随窗口宽度在 17–22px 之间变化，课堂页不受影响 */
+  .home-type {
+    font-size: clamp(17px, 0.55vw + 15px, 22px);
+  }
+
   /* 大标题：无衬线加粗，投影后排更清晰 */
   .title-stage {
     font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Microsoft YaHei', system-ui,

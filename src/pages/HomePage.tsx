@@ -25,59 +25,82 @@ function groupSharedNumber(lectures: LectureMeta[]): LectureMeta[][] {
   return rows;
 }
 
+function lectureIndex(lecture: LectureMeta): string {
+  const label = lectureLabel(lecture);
+  return /^\d+$/.test(label) ? label.padStart(2, '0') : label;
+}
+
 function HomeworkLink({ lecture }: { lecture: LectureMeta }) {
   if (!lecture.homework) return null;
+  const label = lecture.homeworkLinkLabel ?? '作业';
+  const major = lecture.number === 9;
   return (
     <Link
       to={lectureHomeworkPath(lecture.id)}
-      className="shrink-0 text-base font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
+      className={`justify-self-end whitespace-nowrap text-right text-[0.9em] underline underline-offset-2 ${
+        major
+          ? 'font-semibold text-error decoration-error/40 hover:decoration-error'
+          : 'text-accent decoration-accent/30 hover:decoration-accent'
+      }`}
     >
-      {lecture.homeworkLinkLabel ?? '本讲作业'}
+      {label}
     </Link>
   );
 }
 
-function FeaturedLecture({ lecture }: { lecture: LectureMeta }) {
+const SHELL = 'mx-auto w-full max-w-[min(96vw,80rem)] px-[1.15em] sm:px-[2.2em]';
+const INDEX = 'text-right font-mono text-[0.9em] font-medium tabular-nums leading-none';
+const TITLE = 'title-stage min-w-0 truncate text-[1em] leading-none';
+const ROW =
+  'grid grid-cols-[3.6em_minmax(8em,0.32fr)_minmax(0,1fr)_6em] items-center gap-x-[0.7em] px-[1.15em] py-[0.55em]';
+
+function FeaturedLecture({ lecture, kicker }: { lecture: LectureMeta; kicker: string }) {
   return (
-    <div className="rounded-3xl border border-classroom-border bg-classroom-stage px-8 py-7 shadow-card sm:px-10">
-      <Link to={lecturePath(lecture.id)} className="group flex items-center gap-6">
-        <div className="min-w-0 flex-1">
-          <p className="mb-2 text-sm font-semibold tracking-[0.18em] text-accent">当前讲次</p>
-          <p className="title-stage text-3xl text-text-primary transition-colors group-hover:text-accent sm:text-4xl">
-            第 {lectureLabel(lecture)} 讲　{lecture.title}
-          </p>
-        </div>
-        <span className="shrink-0 text-2xl text-accent">→</span>
+    <Link to={lecturePath(lecture.id)} className={`home-feature group ${ROW}`}>
+      <span className={`${INDEX} text-accent-muted`}>{lectureIndex(lecture)}</span>
+      <span className={`${TITLE} text-code-text`}>{lecture.title}</span>
+      <span className="min-w-0 flex-1 truncate text-[0.8em] text-accent-muted/90">{kicker}</span>
+      <span className="justify-self-end whitespace-nowrap text-right text-[0.9em] text-accent-muted underline decoration-white/35 underline-offset-2 group-hover:text-white group-hover:decoration-white">
+        进入课堂
+      </span>
+    </Link>
+  );
+}
+
+function LectureRow({ lecture, dimmed = false }: { lecture: LectureMeta; dimmed?: boolean }) {
+  return (
+    <div className={`${ROW} hover:bg-[#eef4f1]`}>
+      <Link to={lecturePath(lecture.id)} className="contents group">
+        <span className={`${INDEX} ${dimmed ? 'text-text-secondary/50' : 'text-accent'}`}>
+          {lectureIndex(lecture)}
+        </span>
+        <span
+          className={`${TITLE} ${
+            dimmed ? 'text-text-secondary group-hover:text-text-primary' : 'text-text-primary group-hover:text-accent'
+          }`}
+        >
+          {lecture.title}
+        </span>
+        <span className="min-w-0 truncate text-[0.8em] text-text-secondary">{lecture.blurb ?? ''}</span>
       </Link>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <p className="max-w-3xl text-lg font-medium leading-relaxed text-text-secondary">{lecture.blurb}</p>
-        <HomeworkLink lecture={lecture} />
-      </div>
+      {lecture.homework ? <HomeworkLink lecture={lecture} /> : <span />}
     </div>
   );
 }
 
-function ArchiveLecture({ lecture }: { lecture: LectureMeta }) {
+function LectureGroup({ row }: { row: LectureMeta[] }) {
   return (
-    <div className="px-6 py-4 sm:px-8">
-      <Link to={lecturePath(lecture.id)} className="group block">
-        <p className="title-stage text-xl text-text-primary transition-colors group-hover:text-accent">
-          第 {lectureLabel(lecture)} 讲　{lecture.title}
-        </p>
-        <p className="mt-1 text-base font-medium leading-snug text-text-secondary">{lecture.blurb}</p>
-      </Link>
-      {lecture.homework && (
-        <div className="mt-2">
-          <HomeworkLink lecture={lecture} />
-        </div>
-      )}
+    <div className={row.length > 1 ? 'divide-y divide-[#e6eee9]' : undefined}>
+      {row.map((lecture) => (
+        <LectureRow key={lecture.id} lecture={lecture} dimmed={!lecture.ready} />
+      ))}
     </div>
   );
 }
 
 const TOPICS = [
-  { to: '/lesson/branch-contest', title: '多分支条件控制', note: '节选自第3讲' },
-  { to: '/lesson/string-slicing', title: '字符串切片', note: '节选自第2讲' },
+  { to: '/lesson/branch-contest', title: '多分支条件控制', note: '第3讲' },
+  { to: '/lesson/string-slicing', title: '字符串切片', note: '第2讲' },
 ] as const;
 
 export function HomePage() {
@@ -95,155 +118,86 @@ export function HomePage() {
   const upcoming = LECTURES.filter(
     (lecture) => !lecture.ready || (currentNumber !== undefined && lecture.number > currentNumber),
   );
+  const kicker =
+    upcoming.length === 0 && currentNumber === COURSE.totalLectures
+      ? '课程exit()，创意while True'
+      : '本讲';
 
   return (
-    <div className="min-h-full classroom-grid">
-      <header className="bg-classroom-stage border-b border-classroom-border">
-        <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-4 sm:px-10 sm:py-5">
+    <div className="home-type flex min-h-full flex-col bg-[#f4f7f5]">
+      <header className="sticky top-0 z-20 border-b border-[#e6eee9] bg-[#f4f7f5]/95 backdrop-blur-sm">
+        <div className={`flex items-center gap-[0.7em] py-[0.7em] ${SHELL}`}>
           {logoAvailable ? (
             <img
               src="/logo.png"
               alt={COURSE.university}
-              className="h-14 w-auto shrink-0 object-contain"
+              className="h-[3.2em] w-auto shrink-0 object-contain"
               onError={() => setLogoAvailable(false)}
             />
           ) : (
-            <span className="title-stage text-lg text-accent shrink-0">{COURSE.university}</span>
+            <span className="title-stage shrink-0 text-[1em] text-accent">{COURSE.university}</span>
           )}
-          <span className="h-8 w-px bg-classroom-border shrink-0" aria-hidden />
-          <p className="text-sm text-text-secondary">
-            {COURSE.department}
-            <span className="mx-2 text-classroom-border">|</span>
-            {COURSE.title}
-            <span className="mx-2 text-classroom-border">|</span>
-            授课教师：{COURSE.teacher}
-          </p>
+          <img src="/python-logo.svg" alt="" className="h-[1.85em] w-[1.85em] shrink-0 object-contain" />
+          <div className="min-w-0 flex-1">
+            <h1 className="title-stage truncate text-[1.15em] leading-tight text-text-primary">{COURSE.title}</h1>
+            <p className="truncate text-[0.8em] leading-tight text-text-secondary/80">
+              {CURRENT_OFFERING.term}
+              <span className="mx-1.5 text-[#c5d2cb]">·</span>
+              {COURSE.department}
+              <span className="mx-1.5 text-[#c5d2cb]">·</span>
+              {COURSE.teacher}
+            </p>
+          </div>
+          <nav className="flex shrink-0 items-center gap-[1em]">
+            <a
+              href="https://pintia.cn/home"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[0.9em] font-medium text-accent hover:text-accent-hover"
+            >
+              PTA OJ练习
+            </a>
+            <Link to="/outline" className="text-[0.9em] font-medium text-accent hover:text-accent-hover">
+              教学日历
+            </Link>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-10 sm:py-10">
-        <div className="flex items-center gap-5">
-          <img src="/python-logo.svg" alt="" className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20" />
-          <div className="min-w-0">
-            <p className="text-sm font-semibold tracking-[0.22em] text-accent">{COURSE.role}</p>
-            <h1 className="title-stage mt-1 text-4xl text-text-primary">{COURSE.title}</h1>
-            <p className="mt-2 text-base font-medium text-text-secondary sm:text-lg">
-              {CURRENT_OFFERING.term}
-              <span className="mx-2 text-classroom-border">·</span>
-              共 {COURSE.totalLectures} 讲
-              <span className="mx-2 text-classroom-border">·</span>
-              {COURSE.practiceNote.split(/(PTA)/).map((part, index) =>
-                part === 'PTA' ? (
-                  <a
-                    key={index}
-                    href="https://pintia.cn/home"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent"
-                  >
-                    PTA
-                  </a>
-                ) : (
-                  part
-                ),
-              )}
-              <span className="mx-2 text-classroom-border">·</span>
-              <Link to="/outline" className="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
-                教学日历
-              </Link>
-            </p>
-          </div>
-        </div>
-
-        {current.length > 0 && (
-          <section className="mt-8">
-            {current.length === 1 ? (
-              <FeaturedLecture lecture={current[0]!} />
-            ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {current.map((lecture) => (
-                  <FeaturedLecture key={lecture.id} lecture={lecture} />
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        <p className="title-kai mt-5 border-l-4 border-[#1B4F72] bg-[#E7F0F7] px-6 py-4 text-2xl leading-snug text-[#1B4F72] sm:text-3xl">
-          课程结束，编程才刚刚开始
-        </p>
-
-        {earlierReady.length > 0 && (
-          <section className="mt-8">
-            <p className="mb-3 text-sm font-semibold tracking-[0.14em] text-text-secondary">已讲完</p>
-            <ol className="divide-y divide-classroom-border overflow-hidden rounded-3xl border border-classroom-border bg-classroom-stage shadow-card">
+      <main className={`w-full py-[1.15em] ${SHELL}`}>
+        <section className="overflow-hidden rounded-2xl bg-white shadow-card">
+          {current.length > 0 && (
+            <div className={current.length > 1 ? 'divide-y divide-white/10' : undefined}>
+              {current.map((lecture) => (
+                <FeaturedLecture key={lecture.id} lecture={lecture} kicker={kicker} />
+              ))}
+            </div>
+          )}
+          {earlierReady.length > 0 && (
+            <ol className="divide-y divide-[#e6eee9]">
               {groupSharedNumber(earlierReady).map((row) => (
                 <li key={row.map((lecture) => lecture.id).join('-')}>
-                  {row.length === 1 ? (
-                    <ArchiveLecture lecture={row[0]!} />
-                  ) : (
-                    <div className="grid grid-cols-1 divide-y divide-classroom-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                      {row.map((lecture) => (
-                        <ArchiveLecture key={lecture.id} lecture={lecture} />
-                      ))}
-                    </div>
-                  )}
+                  <LectureGroup row={row} />
                 </li>
               ))}
             </ol>
-          </section>
-        )}
-
-        <section className="mt-8">
-          <p className="mb-3 text-sm font-semibold tracking-[0.14em] text-text-secondary">专题</p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          )}
+          <div className="flex flex-wrap items-baseline gap-x-[1.15em] gap-y-[0.25em] border-t border-[#e6eee9] px-[1.15em] py-[0.55em]">
+            <span className="text-[0.8em] text-text-secondary/70">专题</span>
             {TOPICS.map((topic) => (
-              <Link
-                key={topic.to}
-                to={topic.to}
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-classroom-border bg-classroom-stage px-5 py-4 transition-colors hover:border-accent"
-              >
-                <span>
-                  <span className="title-stage block text-xl text-text-primary group-hover:text-accent">{topic.title}</span>
-                  <span className="mt-1 block text-sm text-text-secondary">{topic.note}</span>
-                </span>
-                <span className="text-accent">→</span>
+              <Link key={topic.to} to={topic.to} className="text-[0.9em] text-accent hover:text-accent-hover">
+                {topic.note} {topic.title}
               </Link>
             ))}
           </div>
         </section>
 
         {upcoming.length > 0 && (
-          <section className="mt-8">
-            <p className="mb-3 text-sm font-semibold tracking-[0.14em] text-text-secondary">后续讲次</p>
-            <ol className="divide-y divide-classroom-border overflow-hidden rounded-3xl border border-dashed border-classroom-border bg-classroom-stage">
+          <section className="mt-4 overflow-hidden rounded-2xl bg-white shadow-card">
+            <ol className="divide-y divide-[#e6eee9]">
               {groupSharedNumber(upcoming).map((row) => (
                 <li key={row.map((lecture) => lecture.id).join('-')}>
-                  {row.length === 1 ? (
-                    row[0]!.ready ? (
-                      <ArchiveLecture lecture={row[0]!} />
-                    ) : (
-                      <Link
-                        to={lecturePath(row[0]!.id)}
-                        className="block px-6 py-4 text-text-secondary transition-colors hover:text-text-primary sm:px-8"
-                      >
-                        <span className="title-stage text-xl">第 {lectureLabel(row[0]!)} 讲　{row[0]!.title}</span>
-                        <span className="mt-1 block text-base">{row[0]!.blurb}</span>
-                      </Link>
-                    )
-                  ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2">
-                      {row.map((lecture) =>
-                        lecture.ready ? (
-                          <ArchiveLecture key={lecture.id} lecture={lecture} />
-                        ) : (
-                          <Link key={lecture.id} to={lecturePath(lecture.id)} className="block px-6 py-4 text-text-secondary sm:px-8">
-                            <span className="title-stage text-xl">第 {lectureLabel(lecture)} 讲　{lecture.title}</span>
-                          </Link>
-                        ),
-                      )}
-                    </div>
-                  )}
+                  <LectureGroup row={row} />
                 </li>
               ))}
             </ol>
@@ -251,14 +205,19 @@ export function HomePage() {
         )}
       </main>
 
-      <footer className="bg-classroom-stage border-t border-classroom-border px-10 py-4">
-        <div className="mx-auto max-w-5xl flex items-center justify-between gap-4">
-          <p className="text-sm text-text-secondary">
-            本站仅用于理论课授课
-            <span className="mx-2 text-classroom-border">·</span>
-            {COURSE.university} {COURSE.department}
+      <footer className={`border-t border-[#e6eee9] py-[0.7em] ${SHELL}`}>
+        <div className="flex items-center justify-between gap-[1.5em]">
+          <p className="whitespace-nowrap text-[0.85em] tracking-[0.06em] text-text-secondary">
+            Python程序设计基础
+            <span className="mx-[0.65em] text-[#c5d2cb]">·</span>
+            交互式教学平台
           </p>
-          <HomeTeacherBar />
+          <div className="flex shrink-0 items-center gap-[1.35em]">
+            <p className="whitespace-nowrap text-[0.75em] tracking-[0.04em] text-text-secondary/70">
+              Designed &amp; Developed by 姚艳© 2026
+            </p>
+            <HomeTeacherBar />
+          </div>
         </div>
       </footer>
     </div>

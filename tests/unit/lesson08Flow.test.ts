@@ -17,17 +17,16 @@ describe('lesson08 redpacket flow', () => {
     ]);
     expect(lesson08.parts.map((p) => p.title)).not.toContain('模块与自定义模块');
     expect(lesson09.parts.map((p) => p.title)).toEqual([
-      '0～10分钟 · 类的定义与对象创建',
-      '10～25分钟 · 方法与 self',
-      '25～35分钟 · 初始化方法与实例属性',
-      '35～45分钟 · 对象状态、行为与方法调用',
-      '45～55分钟 · 实例属性与类属性',
-      '55～65分钟 · 对象引用与容器中的对象',
-      '65～80分钟 · 封装、继承、重写与多态',
-      '80～90分钟 · 虚拟宠物完整项目',
-      '90～100分钟 · 从单文件到模块与包',
-      '补充 · 模块、包与库',
-      '100～120分钟 · 全课程回顾',
+      '类的定义与对象创建',
+      '方法与 self',
+      '初始化方法与实例属性',
+      '对象状态、行为与方法调用',
+      '实例属性与类属性',
+      '对象引用与容器中的对象',
+      '封装、继承、重写与多态',
+      '虚拟宠物完整项目',
+      '从单文件到模块与包',
+      '模块、包与库',
       '课后 · 综合项目作业',
     ]);
     expect(offering2026S.lectures.find((l) => l.id === 'lesson10')?.title).toBe('知识脉络');
@@ -45,8 +44,7 @@ describe('lesson08 redpacket flow', () => {
       '08 vp-refactor', '08 vp-loop', '08 vp-manage', '08 vp-play',
       '09 mod-scale', '09 mod-package', '09 mod-import-ways', '09 mod-own', '09 mod-main',
       '10 lib-three', '10 lib-import', '10 lib-ready', '10 lib-math', '10 lib-daily', '10 lib-stdlib', '10 lib-third', '10 lib-pip', '10 lib-place',
-      '11 review-panorama', '11 review-types', '11 review-control', '11 review-objects', '11 review-organize', '11 review-solve', '11 review-close',
-      '12 oop-project',
+      '11 oop-project',
     ]);
     expect(lesson09.scenes.some((scene) => scene.id === 'nx-choose' || scene.id === 'nx-classmethod' || scene.id === 'nx-static')).toBe(false);
     const firstCall = lesson08.scenes.find((s) => s.id === 'fn-why-name')!;
